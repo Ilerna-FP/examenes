@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exámenes presenciales · Pipo y Bolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=VT323&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: alegre, de cartel escolar, con cuadro de diálogo de videojuego clásico; escenario ártico con colores iLERNA (cian #49B9CE, violeta #8A7AAF).
+IDEA: dos pingüinos low poly se turnan para explicar qué es una IP, con texto que se escribe letra a letra.
+PICTURE: escena naranja a pantalla completa, cuadro de diálogo oscuro abajo, tarjeta con el dato clave arriba.
+COLOUR and TYPE: naranja #ffa800, carbón #2a2624, blanco, azul #4ab9d5; VT323 para el diálogo, Lilita One para títulos.
+LAYOUT: lienzo a sangre; diálogo abajo centrado; tarjeta arriba centrada; controles arriba a la izquierda.
+*/
+:root{--bg:#cde9f2;--ink:#34302e;--coal:#2a2624;--panel:#fffffff0;--acc:#25798c;--blue:#49B9CE;--purple:#8A7AAF;--sh:#2d8fa5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer;image-rendering:pixelated;image-rendering:crisp-edges}
+
+#logo{position:fixed;left:50%;top:8px;transform:translateX(-50%);width:clamp(84px,14vw,128px);height:auto;z-index:3;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.16))}
+/* Dispositivos 3D que giran (arriba) */
+:root{--tw:clamp(70px,min(17vw,14vh),116px)}
+#models{position:fixed;left:50%;top:calc(clamp(84px,14vw,128px)*.47 + 16px);transform:translateX(-50%);display:flex;gap:clamp(6px,1.6vw,14px);z-index:2;pointer-events:none}
+.mt{width:var(--tw);text-align:center}
+.mt .vp{position:relative;width:var(--tw);height:var(--tw);border:3px solid var(--coal);border-radius:6px;box-shadow:0 5px 0 var(--sh)}
+.mt .no{position:absolute;inset:5px;border:5px solid #e23b3b;border-radius:50%;opacity:0;transform:scale(1.6);transition:opacity .25s,transform .3s cubic-bezier(.3,1.8,.5,1)}
+.mt .no::after{content:'';position:absolute;left:6%;right:6%;top:calc(50% - 2.5px);height:5px;background:#e23b3b;transform:rotate(-45deg)}
+.mt.seen .no{opacity:.92;transform:scale(1)}
+.mt.on .vp{border-color:#fff;outline:3px solid var(--blue)}
+.mt span{display:block;margin-top:9px;padding:3px 4px;border-radius:6px;background:#ffffffd9;color:var(--coal);font:600 clamp(10px,2.4vw,13px)/1.1 Montserrat,Inter,sans-serif}
+.mt.on span{background:var(--blue)}
+#models.hide{display:none}
+#chap{position:fixed;left:50%;top:26%;transform:translate(-50%,-10px) scale(.92);opacity:0;pointer-events:none;z-index:4;text-align:center;background:var(--coal);color:#fff;border:3px solid #fff;outline:3px solid var(--coal);border-radius:6px;padding:8px 24px 10px;box-shadow:0 6px 0 var(--sh);transition:opacity .3s,transform .3s}
+#chap.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#chap small{display:block;font:22px/1 VT323,monospace;color:var(--blue);letter-spacing:.14em}
+#chap b{display:block;font:800 clamp(18px,4.6vw,30px)/1.15 Montserrat,Inter,sans-serif}
+
+/* Hoja de respuestas animada */
+#sheet{position:fixed;left:50%;top:calc(clamp(84px,14vw,128px)*.47 + 118px);transform:translate(-50%,-8px);width:min(250px,62vw);opacity:0;pointer-events:none;z-index:2;transition:opacity .3s,transform .3s}
+#sheet.on{opacity:1;transform:translate(-50%,0)}
+#sheet svg{display:block;width:100%;height:auto;border:3px solid var(--coal);border-radius:8px;box-shadow:0 5px 0 var(--sh);background:#fff4ec}
+#sheet .pt{fill:#e0553f}
+#sheet .dg{stroke:#e0553f;stroke-width:1.2;opacity:.28}
+#sheet .mk{stroke:#e0553f;stroke-width:2;stroke-dasharray:4 3;opacity:.8}
+#sheet .bx{fill:none;stroke:#e0553f;stroke-width:1.6}
+#sheet .xl{stroke:#16161f;stroke-width:5;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;opacity:0;transition:stroke-dashoffset .5s ease-out,opacity 0s .01s}
+#sheet .xl.b{transition-delay:.45s}
+#sheet .fl{fill:#16161f;opacity:0;transition:opacity .45s}
+#sheet .fl.ext{transition:height .5s}
+#sheet .ln{fill:#16161f;transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform .5s ease-out}
+#sheet[data-st="1"] .xl,#sheet[data-st="2"] .xl{stroke-dashoffset:0;opacity:1}
+#sheet[data-st="2"] .fl,#sheet[data-st="3"] .fl,#sheet[data-st="4"] .fl{opacity:1}
+#sheet[data-st="3"] .fl{opacity:1}
+#sheet[data-st="3"] .ln,#sheet[data-st="4"] .ln{transform:scaleX(1)}
+#sheet[data-st="4"] .fl{height:47px}
+#sheet[data-st="3"] .xl,#sheet[data-st="4"] .xl{stroke-dashoffset:0;opacity:0}
+#sheet .cap{font:700 8px Montserrat,Inter,sans-serif;fill:#e0553f;letter-spacing:.06em}
+#sheet .lt{font:800 11px Montserrat,Inter,sans-serif;fill:#e0553f;text-anchor:middle}
+#end{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,22px);padding:20px;text-align:center;cursor:pointer;
+  background:radial-gradient(circle at 25% 20%,#8A7AAFf5,transparent 60%),linear-gradient(160deg,#49B9CEf7,#2d8fa5f7);opacity:0;pointer-events:none;transition:opacity .6s}
+#end.on{opacity:1;pointer-events:auto}
+#end img{width:min(250px,58vw);height:auto;background:#fff;padding:12px 18px;border-radius:10px;border:3px solid var(--coal);box-shadow:0 6px 0 rgba(42,38,36,.35)}
+#end h2{margin:4px 0 0;font:800 clamp(44px,13vw,92px)/1 Montserrat,Inter,sans-serif;color:#fff;letter-spacing:-.02em;text-shadow:0 5px 0 var(--coal),3px 3px 0 var(--coal),-3px 3px 0 var(--coal)}
+#end .t1{padding:8px 20px;background:#FCA001;color:var(--coal);border:3px solid #fff;border-radius:6px;box-shadow:0 5px 0 rgba(42,38,36,.35);font:800 clamp(16px,4.4vw,30px)/1.15 Montserrat,Inter,sans-serif;max-width:min(560px,92vw)}
+#end .t2{font:800 clamp(24px,7vw,46px)/1.1 Montserrat,Inter,sans-serif;color:#fff;text-shadow:0 4px 0 var(--coal),2px 2px 0 var(--coal),-2px 2px 0 var(--coal)}
+#end .ag{margin-top:6px;font:26px/1 VT323,monospace;color:var(--coal);animation:blink 1s steps(2) infinite}
+#end.on>*{animation:endPop .6s cubic-bezier(.3,1.5,.5,1) both}
+#end.on>*:nth-child(2){animation-delay:.12s}#end.on>*:nth-child(3){animation-delay:.26s}#end.on>*:nth-child(4){animation-delay:.4s}
+#end.on>.ag{animation:blink 1s steps(2) infinite .9s}
+@keyframes endPop{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+.rtl #end .t1,.rtl #end .t2{font-family:Tahoma,'Noto Sans Arabic','Segoe UI',Arial,sans-serif}
+/* Controles */
+.bar{position:fixed;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(50% - 90px);z-index:4}
+.bar button{font:600 13px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:focus-visible,.uiT:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.uiT{position:fixed;right:12px;top:12px;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;background:var(--panel);font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--sh);z-index:5}
+.uiT input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.sndB{position:absolute;right:14px;top:-72px;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--sh);z-index:5}
+.sndB svg{width:24px;height:24px;display:block}.sndB .x{display:none}
+.sndB[aria-pressed=false]{opacity:.65;box-shadow:none}.sndB[aria-pressed=false] .w{display:none}.sndB[aria-pressed=false] .x{display:block}
+.noui .bar{display:none}
+.video .bar,.video .uiT{display:none}.rec .sndB{display:none}.video #c{cursor:none}
+.noui .uiT{opacity:.35;box-shadow:none}.noui .uiT:hover,.noui .uiT:focus-within{opacity:1}
+
+/* Tarjeta con el dato clave */
+#card{position:fixed;left:50%;top:calc(clamp(84px,14vw,128px)*.47 + 18px);transform:translate(-50%,-14px) scale(.9);opacity:0;max-width:calc(100% - 24px);text-align:center;
+  background:var(--panel);border:3px solid var(--coal);border-radius:12px;padding:6px 18px 8px;box-shadow:0 6px 0 var(--sh);
+  font:800 clamp(17px,3.6vw,27px)/1.15 Montserrat,Inter,sans-serif;color:var(--acc);pointer-events:none;transition:opacity .25s,transform .25s;z-index:3}
+#card.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#card small{display:block;font:600 11px Inter,sans-serif;color:var(--blue);letter-spacing:.08em;text-transform:uppercase}
+
+/* Marcador del que habla y emotes */
+#mk{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2;font:34px/1 VT323,monospace;color:var(--coal);text-shadow:0 4px 0 var(--mkc,#49B9CE),2px 3px 0 var(--mkc,#49B9CE),-2px 3px 0 var(--mkc,#49B9CE);opacity:0;transition:opacity .2s}
+#mk.on{opacity:1}
+#mk span{position:absolute;left:0;top:0;transform:translate(-50%,-100%);animation:bounce .7s steps(2) infinite}
+@keyframes bounce{50%{margin-top:-8px}}
+#em{position:fixed;left:0;top:0;transform:translate(-50%,-100%) scale(.3);opacity:0;pointer-events:none;z-index:2;
+  min-width:46px;padding:2px 10px 0;text-align:center;background:#fff;border:3px solid var(--coal);border-radius:10px;box-shadow:0 4px 0 var(--sh);
+  font:36px/1.1 VT323,monospace;color:var(--coal);transition:opacity .15s,transform .2s cubic-bezier(.3,1.8,.5,1)}
+#em.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+
+/* Cuadro de diálogo estilo videojuego */
+#dlg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(780px,calc(100% - 24px));min-height:132px;padding:16px 20px 14px;
+  background:#2a2624f2;color:#fff;border:3px solid #fff;outline:3px solid var(--coal);border-radius:6px;box-shadow:0 7px 0 var(--sh);
+  font:28px/1.12 VT323,ui-monospace,monospace;cursor:pointer;z-index:3;user-select:none;-webkit-user-select:none}
+#dlg .nm{position:absolute;left:14px;top:-20px;height:30px;padding:0 14px;display:flex;align-items:center;background:var(--c,#4ab9d5);color:var(--coal);
+  border:3px solid var(--coal);border-radius:4px;font:26px/1 VT323,monospace}
+#dlg .tx{min-height:calc(3 * 1.12em);white-space:pre-wrap}
+#dlg .tx i{font-style:normal;visibility:hidden}
+#dlg .nx{position:absolute;right:16px;bottom:8px;opacity:0;font-size:26px}
+#dlg .nx.on{opacity:1;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+#dlg .bk{position:absolute;right:116px;top:-20px;height:30px;width:40px;padding:0;display:grid;place-items:center;background:var(--coal);color:#fff;border:3px solid #fff;border-radius:4px;font:18px/1 VT323,monospace;cursor:pointer}
+#dlg .bk:hover{background:var(--acc)}
+#dlg .bk:disabled{opacity:.35;cursor:default}
+#dlg .ct{position:absolute;right:14px;top:-20px;min-width:90px;justify-content:center;height:30px;padding:0 12px;display:flex;align-items:center;background:var(--coal);color:#fff;border:3px solid #fff;border-radius:4px;font:22px/1 VT323,monospace}
+@media(max-width:600px){#dlg{font-size:23px;min-height:122px;padding:14px 14px 12px}#dlg .nm{font-size:22px}.bar{max-width:calc(100% - 130px)}#card{top:calc(84px*.47 + 16px)}}
+
+/* Pantalla de inicio */
+#start{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;z-index:6;cursor:pointer;width:min(440px,calc(100% - 24px));padding:18px 16px 16px;background:var(--coal);border:3px solid #fff;outline:3px solid var(--coal);border-radius:8px;box-shadow:0 8px 0 var(--sh)}
+#start small{display:block;font:22px/1 VT323,monospace;color:var(--blue);letter-spacing:.14em;margin-bottom:6px}
+#start h1{margin:0;font:800 clamp(26px,7vw,42px)/1.08 Montserrat,Inter,sans-serif;color:#fff}
+#start p{display:inline-block;margin:14px 0 0;padding:8px 20px 6px;font:28px/1 VT323,monospace;color:var(--coal);background:#FCA001;border:3px solid #fff;border-radius:6px;box-shadow:0 4px 0 #8a5600;animation:blink 1s steps(2) infinite}
+#start .ch{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#start .ch button,#bsel li button{font:600 12px/1.1 Inter,sans-serif;padding:7px 10px;border-radius:6px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;min-height:34px}
+#start .ch button:hover{background:var(--purple)}
+#tl{position:fixed;left:12px;top:12px;z-index:7;display:flex;gap:6px;align-items:flex-start}
+#bsel{position:relative}
+#lsel{position:fixed;right:12px;top:58px;z-index:7}
+.video #lsel{top:12px}
+#bsel>button{font:600 13px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--sh)}
+#bsel ol{display:none;list-style:none;margin:8px 0 0;padding:6px;background:var(--panel);border:2px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--sh);max-height:60vh;overflow:auto;min-width:210px}
+#bsel.open ol{display:block}
+#bsel li button{display:block;width:100%;text-align:left;color:var(--ink);border:0;border-radius:6px;font-size:14px;padding:9px 10px}
+#bsel li button:hover{background:#49b9ce44}
+#bsel li.cur button{background:var(--ink);color:#fff}
+.rec #tl,.rec #lsel{display:none}
+#lsel>button{min-height:40px;min-width:48px;padding:0 10px;border-radius:10px;border:2px solid var(--ink);background:var(--panel);cursor:pointer;box-shadow:0 4px 0 var(--sh);display:grid;place-items:center}
+#lsel ol{display:none;list-style:none;margin:8px 0 0;padding:6px;background:var(--panel);border:2px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--sh);position:absolute;left:0;z-index:8;min-width:170px}
+#lsel.open ol{display:block}
+#lsel ol{left:auto;right:0}
+#lsel li button,#start .fl button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:600 14px Inter,sans-serif;color:var(--ink);background:none;border:0;border-radius:6px;padding:8px 10px;cursor:pointer}
+#lsel li button:hover{background:#49b9ce44}
+#lsel li.cur button{background:var(--ink);color:#fff}
+.flg{display:inline-block;width:30px;height:20px;border-radius:3px;box-shadow:0 0 0 1.5px rgba(42,38,36,.55);flex:none;overflow:hidden}
+.flg svg{display:block;width:100%;height:100%}
+#start .fl{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#start .fl button{width:auto;padding:5px;border:2px solid transparent;background:none;border-radius:6px}
+#start .fl button.cur{border-color:#fff}
+#start .fl button:hover{background:#ffffff26}
+.rtl #dlg .tx,.rtl #card,.rtl #chap b,.rtl #start h1,.rtl .mt span,.rtl #stP,.rtl #stCh button,.rtl #bsel li button{font-family:Tahoma,'Noto Sans Arabic','Segoe UI',Arial,sans-serif}
+.rtl #dlg .tx{direction:rtl;text-align:right;font-size:1.12em;line-height:1.5}
+.rtl #card,.rtl #chap,.rtl #start,.rtl #bsel li button{direction:rtl}
+.rtl #bsel li button{text-align:right}
+
+#start.off{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Escena 3D: dos pingüinos low poly explican qué dispositivos electrónicos no se permiten en los exámenes presenciales"></canvas>
+<img id="logo" src="logo.png" alt="iLERNA Online">
+<div id="models" class="hide" aria-label="Dispositivos electrónicos no permitidos">
+  <div class="mt"><div class="vp"><i class="no"></i></div><span id="d0">Móvil</span></div>
+  <div class="mt"><div class="vp"><i class="no"></i></div><span id="d1">Smartwatch</span></div>
+  <div class="mt"><div class="vp"><i class="no"></i></div><span id="d2">Auriculares</span></div>
+  <div class="mt"><div class="vp"><i class="no"></i></div><span id="d3">Gafas inteligentes</span></div>
+</div>
+<div id="sheet" data-st="0"><svg viewBox="0 0 260 98" role="img" aria-label="Plantilla naranja: cuatro casillas A, B, C y D"><text class="cap" id="sheetCap" x="20" y="14">HOJA DE RESPUESTAS · PREGUNTA 1</text><g><text class="lt" x="40" y="30">A</text><line class="dg" x1="23" y1="39" x2="57" y2="73"/><line class="dg" x1="57" y1="39" x2="23" y2="73"/><rect class="bx" x="20" y="36" width="40" height="40" rx="2"/><circle class="pt" cx="20" cy="36" r="2.6"/><circle class="pt" cx="60" cy="36" r="2.6"/><circle class="pt" cx="20" cy="76" r="2.6"/><circle class="pt" cx="60" cy="76" r="2.6"/><line class="mk" x1="20" y1="83" x2="60" y2="83"/><circle class="pt" cx="20" cy="83" r="2.6"/><circle class="pt" cx="60" cy="83" r="2.6"/><rect class="fl" x="20" y="36" width="40" height="40"/><line class="xl" x1="22" y1="38" x2="58" y2="74"/><line class="xl b" x1="58" y1="38" x2="22" y2="74"/><rect class="ln" x="20" y="81" width="40" height="4"/></g><g><text class="lt" x="98" y="30">B</text><line class="dg" x1="81" y1="39" x2="115" y2="73"/><line class="dg" x1="115" y1="39" x2="81" y2="73"/><rect class="bx" x="78" y="36" width="40" height="40" rx="2"/><circle class="pt" cx="78" cy="36" r="2.6"/><circle class="pt" cx="118" cy="36" r="2.6"/><circle class="pt" cx="78" cy="76" r="2.6"/><circle class="pt" cx="118" cy="76" r="2.6"/><line class="mk" x1="78" y1="83" x2="118" y2="83"/><circle class="pt" cx="78" cy="83" r="2.6"/><circle class="pt" cx="118" cy="83" r="2.6"/></g><g><text class="lt" x="156" y="30">C</text><line class="dg" x1="139" y1="39" x2="173" y2="73"/><line class="dg" x1="173" y1="39" x2="139" y2="73"/><rect class="bx" x="136" y="36" width="40" height="40" rx="2"/><circle class="pt" cx="136" cy="36" r="2.6"/><circle class="pt" cx="176" cy="36" r="2.6"/><circle class="pt" cx="136" cy="76" r="2.6"/><circle class="pt" cx="176" cy="76" r="2.6"/><line class="mk" x1="136" y1="83" x2="176" y2="83"/><circle class="pt" cx="136" cy="83" r="2.6"/><circle class="pt" cx="176" cy="83" r="2.6"/></g><g><text class="lt" x="214" y="30">D</text><line class="dg" x1="197" y1="39" x2="231" y2="73"/><line class="dg" x1="231" y1="39" x2="197" y2="73"/><rect class="bx" x="194" y="36" width="40" height="40" rx="2"/><circle class="pt" cx="194" cy="36" r="2.6"/><circle class="pt" cx="234" cy="36" r="2.6"/><circle class="pt" cx="194" cy="76" r="2.6"/><circle class="pt" cx="234" cy="76" r="2.6"/><line class="mk" x1="194" y1="83" x2="234" y2="83"/><circle class="pt" cx="194" cy="83" r="2.6"/><circle class="pt" cx="234" cy="83" r="2.6"/></g></svg></div>
+<div id="chap" role="status"><small id="chapB"></small><b id="chapT"></b></div>
+<div id="mk"><span>▼</span></div>
+<div id="em" aria-hidden="true"></div>
+<div id="card" role="status"></div>
+<div id="start" role="button" tabindex="0"><small id="stK">LECCIÓN iLERNA</small><h1 id="stT">Exámenes presenciales</h1><p id="stP">▶ TOCA PARA EMPEZAR</p><div class="ch" id="stCh" aria-label="Ir a un bloque"></div><div class="fl" id="stLang" aria-label="Idioma"></div></div>
+<div id="end" role="dialog" aria-label="iLERNA"><img src="logo.png" alt="iLERNA Online"><h2>ilerna.es</h2><div class="t1" id="endA">Tu centro de FP Oficial</div><div class="t2" id="endB">¡Transforma tu futuro!</div><div class="ag" id="endC">↻ Toca para repetir</div></div>
+<div id="tl"><div id="bsel"><button id="bselB" aria-expanded="false">☰ Bloques</button><ol id="bselL"></ol></div></div>
+<div id="lsel"><button id="lselB" aria-expanded="false" aria-label="Idioma"></button><ol id="lselL"></ol></div>
+
+<div class="bar">
+  <button id="bPrev">◀ Anterior</button>
+  <button id="bNext">Siguiente ▶</button>
+  <button id="bAuto" aria-pressed="true">Auto</button>
+  <button id="bRep">Repetir</button>
+  <button id="bSnap" aria-pressed="true">Snap</button>
+  <button id="bDith" aria-pressed="true">Dither</button>
+  <button id="bSnow" aria-pressed="true">Nieve</button>
+  <button id="bRes">Resolución</button>
+</div>
+<label class="uiT"><input type="checkbox" id="ui" checked> Interfaz</label>
+
+<div id="dlg" role="region" aria-live="polite" aria-label="Diálogo">
+  <div class="nm" id="nm">—</div>
+  <button id="snd" class="sndB" aria-pressed="true" aria-label="Sonido activado" title="Sonido (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><g class="w" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a8.5 8.5 0 0 1 0 12"/></g><g class="x" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
+  <button class="bk" id="bk" aria-label="◀" title="◀">◀</button>
+  <div class="ct" id="ct"></div>
+  <div class="tx" id="tx"></div>
+  <div class="nx" id="nx">▼</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const TR = {"ca":{"ui":{"kick":"LLIÇÓ iLERNA","title":"Exàmens presencials","start":"▶ TOCA PER COMENÇAR","blocks":"☰ Blocs","blk":"BLOC","lang":"Idioma","d":["Mòbil","Smartwatch","Auriculars","Ulleres intel·ligents"],"sheet":"FULL DE RESPOSTES · PREGUNTA 1","e1":"El teu centre de FP Oficial","e2":"Transforma el teu futur!","again":"↻ Toca per repetir"},"t":["Bolo, tinc un examen presencial d'iLERNA i estic molt nerviós!","Tranquil, Pipo. Amb una mica de preparació anirà genial. Et donaré uns consells.","Vale... per on començo?","El primer: has d'anar el dia, a l'hora i al lloc de la teva inscripció.","I amb quanta estona d'antelació arribo?","Arriba 20 minuts abans. Així comences amb calma.","I on miro quan i on és el meu examen? Se m'ha oblidat...","Pots consultar la informació del teu examen al teu compte d'iLERNA, a l'apartat «Exàmens».","I què es veu allà?","Hi apareixen les teves inscripcions, tant les actuals com les passades.","I quant dura l'examen?","L'examen dura una hora. I els horaris dels exàmens són fixos.","I si arribo uns minuts tard?","Podràs entrar a fer l'examen, però el temps no s'amplia. Per això, millor arribar aviat.","Hi ha alguna cosa imprescindible que hagi de portar?","Sí: un document identificatiu oficial amb fotografia. És imprescindible.","I com el porto?","Preferiblement en format físic, i ha d'estar visible en tot moment.","Una cosa: tinc concedida una Necessitat Educativa Especial. Què faig?","Si tens demanada i concedida alguna Necessitat Educativa Especial, digues-ho al docent amb discreció.","Estarà notificat prèviament, però és millor confirmar-ho.","I si hi ha qualsevol altra qüestió que hàgim de saber per ajudar-te, explica-la. Els docents són allà perquè tinguis la millor experiència en un esdeveniment tan important.","Ja estic més tranquil! M'ho apunto tot.","Genial. Ara t'explico com serà l'examen. Hi ha dos tipus: en paper i en ordinador.","Comencem per l'examen en paper.","I què he de portar?","Almenys dos bolígrafs de color blau o negre, i que no es puguin esborrar.","Vale. I quan em donin l'examen?","Comprova que l'examen lliurat correspon a la teva convocatòria i que el teu nom hi apareix correctament.","I un cop comprovat, torna'l a comprovar!","I com és l'examen per dins?","Consta de dues parts: l'enunciat, que inclou els fulls d'esborrany, i la plantilla taronja de respostes.","I la plantilla taronja és important?","Moltíssim: és la resposta oficial de l'examen. Només es corregeixen les respostes marcades a la plantilla.","I en acabar?","Tots dos documents es lliuren en finalitzar l'examen.","No es poden fer fotografies ni desgrapar els fulls.","Puc fer servir els meus propis fulls per a l'esborrany?","No. No s'admetran fulls diferents dels lliurats pels docents durant l'examen.","I per omplir la plantilla, què faig?","Per ser vàlida, ha d'estar emplenada seguint les instruccions que apareixen a la part superior.","Per marcar una resposta, fas una X dins del requadre. Fixa-t'hi: la casella és un quadrat amb les cantonades marcades, i la X uneix les seves diagonals.","I si m'equivoco?","Per anul·lar-la, ompleixes el requadre sencer.","I si després la vull recuperar?","Fas una línia horitzontal sota el requadre, a la marca habilitada.","I si de nou vols anul·lar-la, l'ompleixes fins a aquesta marca.","Puc fer servir típex per corregir?","No, no es fa servir típex ni altres correctors.","Així que el meu consell: abans de marcar, verifica. Només una resposta és veritable.","I què passa si no contesto una pregunta?","Res: no suma ni resta.","I si contesto i fallo?","Si falles una pregunta, es descompta un 25 % del valor d'una resposta correcta.","Uf, són moltes normes...","Tranquil: en qualsevol cas, els docents ho explicaran abans d'iniciar l'examen.","Això sí, atenció a l'ordre de les preguntes: és vertical, per columna.","La primera columna són les respostes de l'1 al 20.","Cada apartat té el seu número i quatre opcions per marcar.","He d'omplir les 100 caselles?","No. Només marques tantes respostes com preguntes hi hagi, encara que la plantilla tingui fins a 100 caselles.","Molt important: en lliurar l'examen, signa al requadre habilitat, tornant a comprovar que les teves dades són correctes.","Anotat! Repassaré la plantilla abans de lliurar.","Ara, l'examen en ordinador. Es fa als Centres Oficials d'iLERNA.","He de portar el meu propi ordinador?","No: els ordinadors els facilita el centre, a l'aula corresponent.","I com sé a quina aula em toca?","La distribució de les aules te la notificaran al centre.","I com funciona l'examen?","Just abans de començar, el docent explicarà el procés per realitzar-lo.","Puc portar alguna cosa meva per estar més còmode?","Sí: és possible portar el teu propi ratolí, per a més comoditat.","Perfecte! Ja sé com són els dos tipus d'examen.","Una última cosa sobre l'examen: què fer si tens un dubte sobre una pregunta.","I si tinc un dubte sobre una pregunta?","Les preguntes es verifiquen i es revisen. Si tot i així detectes algun error, digues-ho al docent de l'aula.","I si veig una pregunta repetida?","Primer verifica que és així: de vegades hi ha petits canvis a les respostes o a l'enunciat, difícils d'apreciar a primera vista.","Si està repetida, notifica-ho i respon el mateix a totes dues. Una s'anul·larà.","I si crec que hi ha un error?","Comenta-ho: els docents ho notificaran al responsable de l'examen i intentaran donar-te una resposta.","I mentrestant, continua amb l'examen.","Entès! Sense pànic.","Abans d'acabar amb els exàmens, unes normes de respecte, que valen per als dos tipus.","Comencem per l'aula: allà no es pot menjar.","I un cop comença l'examen?","Després d'iniciar l'examen, no es pot fer soroll ni parlar.","I fora de l'aula?","Fora de l'aula, continuem respectant la resta d'estudiants, sobretot els qui estiguin estudiant.","Evita parlar fort i altres sorolls, com les notificacions del mòbil.","Silenci i respecte! Entès.","I ara, una cosa que convé tenir clara: els dispositius electrònics.","A l'examen no es permeten els dispositius electrònics.","Quins són? Jo sempre porto el mòbil a sobre...","El primer és justament aquest: el telèfon mòbil.","I el rellotge? Si només dona l'hora...","Un smartwatch no és només un rellotge: pot rebre missatges i guardar informació. Per això tampoc es permet.","I si només escolto música per relaxar-me?","Tampoc: els auriculars queden fora.","Llavors, i les meves ulleres amb càmera i altaveus?","Les ulleres intel·ligents tampoc. Poden portar càmera, micròfon o connexió encara que semblin unes ulleres normals. Les de tota la vida, sense tecnologia, no són cap problema.","A veure si ho tinc: mòbil, smartwatch, auriculars i ulleres intel·ligents. Cap d'ells a l'examen.","Això és. Tota la resta, guardat fora de la taula.","I si necessito audiòfons o un altre dispositiu d'ajuda?","Notifica-ho al docent de l'aula per evitar suspicàcies.","Així no hi haurà sorpreses el dia de l'examen!","Parlant de dispositius: la calculadora.","Puc portar-la?","Si la necessites i està permesa al teu examen, deixa-la ja des de l'inici a la taula.","Comprova que funciona.","I desactiva els sons prèviament.","Així no molesto ningú!","I hi ha una altra cosa important: la temptació de copiar.","Copiar a l'examen és una mala idea. Millor evitar la temptació.","I què passa si algú ho intenta?","Si es localitza algú copiant, se li retira l'examen i tindrà un zero.","Uf! I ja no es pot presentar a res més?","Sí, podrà presentar-se a la resta d'exàmens. Però aquest zero ja no te'l treu ningú.","Entès. Ho portaré ben estudiat.","Un cop acabat, potser necessitaràs un justificant.","Els el demano als docents?","No, els docents no els donen. Es descarreguen des de «El meu compte».","I on exactament?","A l'apartat «Exàmens», cliques els tres puntets i allà apareixen les opcions.","I quines opcions hi ha?","El justificant d'inscripció, per demostrar que tens un examen.","I després de la jornada, un cop fet l'examen, també pots descarregar el justificant d'assistència.","Que pràctic! Tot des del compte.","I si no estàs d'acord amb la teva nota? Pots demanar la revisió de l'examen.","I quan puc demanar-la?","El període s'habilita un cop publicades totes les notes a l'expedient.","I on ho faig?","A «El meu compte», a l'apartat «Expedient».","Dins de cada mòdul veuràs la teva nota, i allà hi ha el botó «Sol·licitar revisió».","I hi ha molt de termini?","Només les 48 hores següents! Cal estar molt atent.","Puc dir-ho al docent per missatge privat?","Mai. La revisió no es demana per missatgeria privada al docent.","Llavors, què he de fer?","Omplir la plantilla de sol·licitud, argumentant correctament els motius, i signar-la.","Després, aquest document es puja al campus.","I si ho faig ràpid i sense explicar res?","Una revisió sense documentació, o mal argumentada, podrà ser desestimada.","Vale, la preparo bé. I trigaran molt?","S'atendrà en el menor termini possible.","Passem a l'avaluació final. Comencem per la primera convocatòria.","Com es calcula la nota?","Cada RA, és a dir, cada resultat d'aprenentatge, tindrà la nota que obtinguis a l'examen.","Després es fa la mitjana individual de cada RA amb la nota de l'avaluació contínua.","I quant pesa cada part?","El 60 % és la nota de l'examen de primera convocatòria.","I el 40 % és la nota de les PAC, les proves d'avaluació contínua.","I aquest 40 % compta sempre?","Has d'aprovar l'examen global presencial, és a dir, treure un 5, perquè s'apliqui la ponderació de l'AC.","Però si trec un 4,6, segur que no aprova? Gairebé és un 5!","No. Cal treure un 5 per aprovar.","Entès. Hauré d'estudiar bé i assegurar-me de respondre correctament, sense arriscar.","I la nota del mòdul?","Tots els RA han d'estar aprovats per poder aprovar el mòdul.","La nota final es calcula per mitjana ponderada de cada RA.","I s'arrodoneix?","La nota final de cada RA s'arrodoneix a partir del 0,5, sempre que s'arrodoneixi de suspès a suspès o d'aprovat a aprovat.","No s'arrodoneix de suspès a aprovat.","I si no em presento o no aprovo tots els RA?","Disposaràs d'una segona convocatòria per superar l'AC dels RA que et falten, o l'examen.","Passem a la segona convocatòria. Es calcula igual: 60 % examen i 40 % PAC.","He de fer les PAC un altre cop?","Només les hauràs de fer si vas suspendre l'AC, no la vas fer, o vas suspendre el RA per aquest motiu.","I si l'AC estava aprovada però vaig suspendre l'examen?","Es guarda l'AC per a la segona convocatòria. Només repeteixes l'examen.","I al revés? Si aprovo l'examen però suspenc per la mitjana amb l'AC?","Llavors es guarda la nota de l'examen. Només hauries de tornar a fer la PAC de segona convocatòria.","I si tampoc supero la segona?","En cas de no superar l'assignatura en cap de les dues convocatòries, hauràs de tornar-te a matricular i cursar l'assignatura completa.","Millor aprovar a la primera!","Un altre consell, sobre els missatges al docent.","Si em sorgeix un dubte, li escric sense més?","Recorda que en època d'exàmens els docents estan ajudant-hi. Per això els temps de resposta són més amplis.","Llavors, què faig?","Millor resoldre els dubtes amb antelació, i tenir una mica més de paciència.","I si necessito més ajuda?","Per a problemes o dubtes amb la plataforma, i qualsevol dubte que no sigui de pedagogia, hi ha l'Atenció a l'Estudiant.","Com els contacto?","Per telèfon, al 911 33 28 28, de 9:00 a 14:00 i de 15:30 a 19:00.","O per correu, a alumnos arrova ilernaonline punt com.","Genial! Ara sí que estic preparat per al meu examen.","Molta sort, Pipo! I molta sort a tu també."],"c":["","","","Dia · hora · lloc de la teva inscripció","","Arriba 20 minuts abans","","El teu compte d'iLERNA → Exàmens","","Inscripcions actuals i passades","","Durada: 1 hora","","El temps no s'amplia","","Document oficial amb fotografia","","Millor en format físic · sempre visible","","Tens una NEE concedida? Digues-ho al docent","Ja notificat, però millor confirmar-ho","Alguna cosa més que hàgim de saber? Digues-ho","","","Examen en paper","","2 bolígrafs blau o negre · no esborrables","","És la teva convocatòria? El teu nom?","Comprova-ho dues vegades","","2 parts: enunciat + plantilla taronja","","La plantilla taronja és la resposta oficial","","Es lliuren tots dos documents","Sense fotografies · sense desgrapar","","Només els fulls dels docents","","Segueix les instruccions de la part superior","Marcar: una X dins del requadre","","Anul·lar: omplir tot el requadre","","Recuperar: una línia sota el requadre","Anul·lar de nou: omplir fins a la marca","","Sense típex ni correctors","Verifica abans de marcar · només 1 veritable","","Sense contestar: ni suma ni resta","","Error: resta el 25 % d'un encert","","","Ordre vertical, per columna","1a columna: respostes de l'1 al 20","Cada número, quatre opcions","","Només tantes respostes com preguntes","En lliurar: signa al requadre","","Examen en ordinador","","Ordinadors facilitats pel centre","","Aules: te les notifiquen al centre","","El docent explica el procés","","Pots portar el teu propi ratolí","","","","Les preguntes es revisen","","Repetida: primer verifica-ho","Repetida: notifica-ho i respon igual","","Un error? Comenta-ho","Mentrestant, continua amb l'examen","","","Respecte a l'aula","","Sense soroll ni parlar un cop iniciat l'examen","","Fora de l'aula: respecte als altres","Sense parlar fort · sense notificacions","","","","","","","","","","","","","","","","","Calculadora","","Deixa-la a la taula des de l'inici","Comprova que funciona","Desactiva els sons","","","Copiar és una mala idea","","Copiant: examen retirat i un 0","","Sí que pot presentar-se a la resta","","","","Els docents no donen justificants","","El meu compte → Exàmens → ⋮ (3 puntets)","","Justificant d'inscripció","Justificant d'assistència","","","","Quan totes les notes estiguin publicades","","El meu compte → Expedient","Mòdul → Sol·licitar revisió","","Termini: només 48 hores","","Mai per missatgeria privada","","Plantilla: motius argumentats i signada","Puja-la al campus","","Sense documentació o mal argumentada: desestimada","","","1a convocatòria","","Cada RA té la seva nota d'examen","Mitjana individual per RA amb l'AC","","Examen 60 %","PAC 40 %","","Examen aprovat (5) per aplicar l'AC","","Amb un 4,6 no s'aprova · mínim 5","","","Tots els RA aprovats","Mitjana ponderada de cada RA","","Arrodoniment des del 0,5","Mai de suspès a aprovat","","2a convocatòria","2a convocatòria · 60 % / 40 %","","PAC només si vas suspendre l'AC","","AC guardada · només repeteixes l'examen","","Examen guardat · només repeteixes la PAC","","Sense aprovar en cap: rematrícula","","","","Docents ajudant als exàmens","","Pregunta amb antelació · paciència","","Atenció a l'Estudiant","","📞 911 33 28 28","✉ alumnos@ilernaonline.com","",""],"b":["Abans de l'examen","Examen en paper","Examen en ordinador","Dubtes durant l'examen","Normes de respecte","Dispositius electrònics","Ús de calculadora","No copiïs","Després de l'examen","Revisió de l'examen","Avaluació · 1a convocatòria","Avaluació · 2a convocatòria","Missatges al docent","Si necessito més ajuda"]},"fr":{"ui":{"kick":"LEÇON iLERNA","title":"Examens en présentiel","start":"▶ TOUCHE POUR COMMENCER","blocks":"☰ Blocs","blk":"BLOC","lang":"Langue","d":["Mobile","Montre connectée","Écouteurs","Lunettes connectées"],"sheet":"FEUILLE DE RÉPONSES · QUESTION 1","e1":"Ton centre de formation professionnelle officiel","e2":"Transforme ton avenir !","again":"↻ Touche pour recommencer"},"t":["Bolo, j'ai un examen en présentiel d'iLERNA et je suis super stressé !","Du calme, Pipo. Avec un peu de préparation, ça se passera très bien. Je vais te donner quelques conseils.","D'accord... par où je commence ?","D'abord : tu dois te présenter le jour, à l'heure et au lieu de ton inscription.","Et j'arrive combien de temps avant ?","Arrive 20 minutes en avance. Comme ça, tu commences tranquille.","Et où je vois quand et où a lieu mon examen ? J'ai oublié...","Tu peux consulter les informations de ton examen dans ton compte iLERNA, dans la section « Examens ».","Et qu'est-ce qu'on y voit ?","Tes inscriptions y apparaissent, les actuelles comme les passées.","Et l'examen dure combien de temps ?","L'examen dure une heure. Et les horaires des examens sont fixes.","Et si j'arrive quelques minutes en retard ?","Tu pourras entrer passer l'examen, mais le temps n'est pas prolongé. Donc mieux vaut arriver tôt.","Y a-t-il quelque chose d'indispensable à apporter ?","Oui : une pièce d'identité officielle avec photo. C'est indispensable.","Et comment je l'apporte ?","De préférence au format physique, et elle doit être visible en permanence.","Une chose : on m'a accordé un Besoin Éducatif Spécifique. Qu'est-ce que je fais ?","Si tu as demandé et obtenu un Besoin Éducatif Spécifique, dis-le discrètement à l'enseignant.","Il aura été prévenu à l'avance, mais il vaut mieux le confirmer.","Et s'il y a autre chose que l'on doit savoir pour t'aider, dis-le-lui. Les enseignants sont là pour que tu vives la meilleure expérience lors d'un événement aussi important.","Je suis déjà plus tranquille ! Je note tout.","Super. Maintenant, je t'explique comment sera l'examen. Il y a deux types : sur papier et sur ordinateur.","Commençons par l'examen sur papier.","Et qu'est-ce que je dois apporter ?","Au moins deux stylos bleus ou noirs, et non effaçables.","D'accord. Et quand on me donne l'examen ?","Vérifie que l'examen remis correspond bien à ta session et que ton nom est correct.","Et une fois vérifié, revérifie !","Et l'examen, il est fait comment à l'intérieur ?","Il comporte deux parties : l'énoncé, qui inclut les feuilles de brouillon, et la feuille de réponses orange.","Et la feuille orange, c'est important ?","Énormément : c'est la réponse officielle à l'examen. Seules les réponses marquées dessus sont corrigées.","Et à la fin ?","Les deux documents sont remis à la fin de l'examen.","Il est interdit de prendre des photos ou de dégrafer les feuilles.","Je peux utiliser mes propres feuilles pour le brouillon ?","Non. Aucune feuille autre que celles remises par les enseignants ne sera admise pendant l'examen.","Et pour remplir la feuille de réponses, je fais quoi ?","Pour être valable, elle doit être remplie en suivant les instructions indiquées en haut.","Pour marquer une réponse, tu fais une X dans la case. Regarde : la case est un carré aux coins marqués, et la X relie ses diagonales.","Et si je me trompe ?","Pour l'annuler, tu remplis entièrement la case.","Et si ensuite je veux la récupérer ?","Tu traces une ligne horizontale sous la case, sur le repère prévu.","Et si tu veux de nouveau l'annuler, tu la remplis jusqu'à ce repère.","Je peux utiliser du correcteur pour corriger ?","Non, ni correcteur blanc ni autres correcteurs.","Alors mon conseil : avant de marquer, vérifie. Une seule réponse est vraie.","Et que se passe-t-il si je ne réponds pas à une question ?","Rien : ça n'ajoute ni n'enlève de points.","Et si je réponds et que je me trompe ?","Si tu te trompes à une question, on retire 25 % de la valeur d'une bonne réponse.","Ouf, ça fait beaucoup de règles...","Du calme : de toute façon, les enseignants l'expliqueront avant le début de l'examen.","Mais attention à l'ordre des questions : il est vertical, par colonne.","La première colonne correspond aux réponses 1 à 20.","Chaque ligne a son numéro et quatre options à marquer.","Je dois remplir les 100 cases ?","Non. Tu marques seulement autant de réponses qu'il y a de questions, même si la feuille compte jusqu'à 100 cases.","Très important : en rendant l'examen, signe dans la case prévue, en vérifiant une fois de plus que tes données sont correctes.","Noté ! Je vais relire la feuille avant de la rendre.","Maintenant, l'examen sur ordinateur. Il se déroule dans les centres officiels d'iLERNA.","Je dois apporter mon propre ordinateur ?","Non : les ordinateurs sont fournis par le centre, dans la salle correspondante.","Et comment je sais dans quelle salle je suis ?","La répartition des salles te sera communiquée au centre.","Et comment se passe l'examen ?","Juste avant le début, l'enseignant expliquera le déroulement.","Je peux apporter quelque chose à moi pour être plus à l'aise ?","Oui : tu peux apporter ta propre souris, pour plus de confort.","Parfait ! Maintenant je sais comment sont les deux types d'examen.","Une dernière chose sur l'examen : que faire si tu as un doute sur une question.","Et si j'ai un doute sur une question ?","Les questions sont vérifiées et relues. Si tu repères tout de même une erreur, dis-le à l'enseignant de la salle.","Et si je vois une question en double ?","Vérifie d'abord que c'est bien le cas : parfois il y a de petites différences dans les réponses ou dans l'énoncé, difficiles à remarquer au premier coup d'œil.","Si elle est en double, signale-le et réponds la même chose aux deux. L'une sera annulée.","Et si je pense qu'il y a une erreur ?","Signale-le : les enseignants préviendront le responsable de l'examen et essaieront de te donner une réponse.","Et en attendant, continue l'examen.","Compris ! Pas de panique.","Avant de terminer avec les examens, quelques règles de respect, valables pour les deux types.","Commençons par la salle : on n'y peut pas manger.","Et une fois l'examen commencé ?","Après le début de l'examen, on ne peut ni faire de bruit ni parler.","Et en dehors de la salle ?","En dehors de la salle, on continue de respecter les autres étudiants, surtout ceux qui révisent.","Évite de parler fort et les autres bruits, comme les notifications du téléphone.","Silence et respect ! Compris.","Et maintenant, quelque chose qu'il vaut mieux avoir bien en tête : les appareils électroniques.","Les appareils électroniques ne sont pas autorisés pendant l'examen.","Lesquels ? Moi, j'ai toujours mon téléphone sur moi...","Le premier, c'est justement celui-là : le téléphone portable.","Et la montre ? Elle donne juste l'heure...","Une montre connectée n'est pas qu'une montre : elle peut recevoir des messages et stocker des informations. C'est pourquoi elle n'est pas autorisée non plus.","Et si j'écoute juste de la musique pour me détendre ?","Non plus : les écouteurs sont exclus.","Alors, et mes lunettes avec caméra et haut-parleurs ?","Les lunettes connectées non plus. Elles peuvent avoir une caméra, un micro ou une connexion même si elles ressemblent à des lunettes normales. Les lunettes classiques, sans technologie, ne posent pas de problème.","Voyons si j'ai bien compris : téléphone, montre connectée, écouteurs et lunettes connectées. Aucun pendant l'examen.","Exactement. Tout le reste, rangé loin de la table.","Et si j'ai besoin d'une prothèse auditive ou d'un autre appareil d'aide ?","Préviens l'enseignant de la salle, pour éviter tout soupçon.","Comme ça, il n'y aura pas de surprises le jour de l'examen !","À propos d'appareils : la calculatrice.","Je peux l'apporter ?","Si tu en as besoin et qu'elle est autorisée pour ton examen, pose-la sur la table dès le début.","Vérifie qu'elle fonctionne.","Et désactive les sons au préalable.","Comme ça, je ne dérange personne !","Et il y a une autre chose importante : la tentation de copier.","Copier à l'examen est une mauvaise idée. Mieux vaut éviter la tentation.","Et que se passe-t-il si quelqu'un essaie ?","Si quelqu'un est surpris en train de copier, on lui retire l'examen et il aura zéro.","Aïe ! Et il ne peut plus passer aucun autre examen ?","Si, il pourra passer les autres examens. Mais ce zéro, personne ne le lui enlèvera.","Compris. Je vais bien réviser.","Une fois l'examen terminé, tu auras peut-être besoin d'une attestation.","Je la demande aux enseignants ?","Non, les enseignants n'en délivrent pas. Elles se téléchargent depuis « Mon compte ».","Et où exactement ?","Dans la section « Examens », tu cliques sur les trois points et les options apparaissent.","Et quelles sont les options ?","L'attestation d'inscription, pour prouver que tu as un examen.","Et après la journée, une fois l'examen passé, tu peux aussi télécharger l'attestation de présence.","Pratique ! Tout depuis le compte.","Et si tu n'es pas d'accord avec ta note ? Tu peux demander la révision de l'examen.","Et quand puis-je la demander ?","La période s'ouvre une fois toutes les notes publiées dans le dossier.","Et où je fais ça ?","Dans « Mon compte », dans la section « Dossier ».","Dans chaque module, tu verras ta note, et c'est là que se trouve le bouton « Demander la révision ».","Et on a beaucoup de temps ?","Seulement les 48 heures suivantes ! Il faut être très attentif.","Je peux le dire à l'enseignant par message privé ?","Jamais. La révision ne se demande pas par message privé à l'enseignant.","Alors, que dois-je faire ?","Remplir le formulaire de demande, en argumentant correctement les motifs, et le signer.","Ensuite, ce document est déposé sur le campus.","Et si je le fais vite et sans rien expliquer ?","Une révision sans documents, ou mal argumentée, pourra être rejetée.","D'accord, je la prépare bien. Et ça va prendre longtemps ?","Elle sera traitée dans les meilleurs délais.","Passons à l'évaluation finale. Commençons par la première session.","Comment la note est-elle calculée ?","Chaque RA, c'est-à-dire chaque résultat d'apprentissage, aura la note que tu obtiens à l'examen.","Ensuite, on fait la moyenne individuelle de chaque RA avec la note de l'évaluation continue.","Et combien pèse chaque partie ?","60 % correspond à la note de l'examen de première session.","Et 40 % correspond à la note des PAC, les épreuves d'évaluation continue.","Et ces 40 % comptent toujours ?","Tu dois réussir l'examen global en présentiel, c'est-à-dire obtenir un 5, pour que la pondération de l'EC s'applique.","Mais si j'ai 4,6, on est sûr que ça ne passe pas ? C'est presque un 5 !","Non. Il faut obtenir 5 pour réussir.","Compris. Je vais devoir bien réviser et m'assurer de répondre correctement, sans prendre de risques.","Et la note du module ?","Tous les RA doivent être validés pour valider le module.","La note finale se calcule par moyenne pondérée de chaque RA.","Et on arrondit ?","La note finale de chaque RA est arrondie à partir de 0,5, à condition que ce soit d'échec à échec ou de réussite à réussite.","On n'arrondit pas d'échec à réussite.","Et si je ne me présente pas ou que je ne valide pas tous les RA ?","Tu disposeras d'une deuxième session pour valider l'EC des RA qui te manquent, ou l'examen.","Passons à la deuxième session. Elle se calcule de la même façon : 60 % examen et 40 % PAC.","Je dois refaire les PAC ?","Tu ne devras les refaire que si tu as échoué à l'EC, si tu ne l'as pas faite, ou si tu as échoué au RA pour cette raison.","Et si l'EC était validée mais que j'ai raté l'examen ?","L'EC est conservée pour la deuxième session. Tu repasses seulement l'examen.","Et dans l'autre sens ? Si je réussis l'examen mais que j'échoue à la moyenne avec l'EC ?","Alors la note de l'examen est conservée. Il faudrait seulement refaire la PAC de deuxième session.","Et si je ne réussis pas non plus la deuxième ?","Si tu ne valides pas la matière à l'une ou l'autre des deux sessions, tu devras te réinscrire et suivre la matière en entier.","Mieux vaut réussir du premier coup !","Un autre conseil, sur les messages à l'enseignant.","Si j'ai un doute, je lui écris simplement ?","N'oublie pas qu'en période d'examens, les enseignants aident lors des épreuves. C'est pourquoi les délais de réponse sont plus longs.","Alors, que faire ?","Mieux vaut résoudre tes doutes à l'avance, et avoir un peu plus de patience.","Et si j'ai besoin de plus d'aide ?","Pour les problèmes ou doutes avec la plateforme, et toute question qui ne relève pas de la pédagogie, il y a le Service d'assistance aux étudiants.","Comment les contacter ?","Par téléphone, au 911 33 28 28, de 9 h 00 à 14 h 00 et de 15 h 30 à 19 h 00.","Ou par e-mail, à alumnos arobase ilernaonline point com.","Super ! Maintenant, je suis vraiment prêt pour mon examen.","Bonne chance, Pipo ! Et bonne chance à toi aussi."],"c":["","","","Jour · heure · lieu de ton inscription","","Arrive 20 minutes avant","","Ton compte iLERNA → Examens","","Inscriptions actuelles et passées","","Durée : 1 heure","","Le temps n'est pas prolongé","","Pièce d'identité officielle avec photo","","De préférence physique · toujours visible","","Un BES accordé ? Dis-le à l'enseignant","Déjà signalé, mais confirme-le","Autre chose à savoir ? Dis-le","","","Examen sur papier","","2 stylos bleus ou noirs · non effaçables","","C'est ta session ? Ton nom ?","Vérifie deux fois","","2 parties : énoncé + feuille orange","","La feuille orange est la réponse officielle","","On remet les deux documents","Pas de photos · ne pas dégrafer","","Seulement les feuilles des enseignants","","Suis les instructions du haut","Marquer : une X dans la case","","Annuler : remplir toute la case","","Récupérer : une ligne sous la case","Annuler à nouveau : remplir jusqu'au repère","","Pas de correcteur","Vérifie avant de marquer · 1 seule vraie","","Sans réponse : ni plus ni moins","","Erreur : moins 25 % d'une bonne réponse","","","Ordre vertical, par colonne","1re colonne : réponses 1 à 20","Chaque numéro, quatre options","","Autant de réponses que de questions","À la remise : signe dans la case","","Examen sur ordinateur","","Ordinateurs fournis par le centre","","Salles : communiquées au centre","","L'enseignant explique le déroulement","","Tu peux apporter ta propre souris","","","","Les questions sont relues","","Doublon : vérifie d'abord","Doublon : signale-le et réponds pareil","","Une erreur ? Signale-la","En attendant, continue l'examen","","","Respect dans la salle","","Ni bruit ni paroles une fois l'examen commencé","","Hors de la salle : respect des autres","Pas de voix fortes · pas de notifications","","","","","","","","","","","","","","","","","Calculatrice","","Pose-la sur la table dès le début","Vérifie qu'elle fonctionne","Désactive les sons","","","Copier est une mauvaise idée","","Copie : examen retiré et un 0","","Il peut passer les autres examens","","","","Les enseignants ne délivrent pas d'attestations","","Mon compte → Examens → ⋮ (3 points)","","Attestation d'inscription","Attestation de présence","","","","Quand toutes les notes sont publiées","","Mon compte → Dossier","Module → Demander la révision","","Délai : seulement 48 heures","","Jamais par message privé","","Formulaire : motifs argumentés et signé","Dépose-le sur le campus","","Sans documents ou mal argumentée : rejetée","","","1re session","","Chaque RA a sa note d'examen","Moyenne individuelle par RA avec l'EC","","Examen 60 %","PAC 40 %","","Examen réussi (5) pour appliquer l'EC","","Avec 4,6, c'est raté · minimum 5","","","Tous les RA validés","Moyenne pondérée de chaque RA","","Arrondi à partir de 0,5","Jamais d'échec à réussite","","2e session","2e session · 60 % / 40 %","","PAC seulement si tu as échoué à l'EC","","EC conservée · tu repasses l'examen","","Examen conservé · tu refais la PAC","","Pas validé : réinscription","","","","Enseignants mobilisés pendant les examens","","Pose tes questions à l'avance · patience","","Assistance aux étudiants","","📞 911 33 28 28","✉ alumnos@ilernaonline.com","",""],"b":["Avant l'examen","Examen sur papier","Examen sur ordinateur","Doutes pendant l'examen","Règles de respect","Appareils électroniques","Utilisation de la calculatrice","Ne copie pas","Après l'examen","Révision de l'examen","Évaluation · 1re session","Évaluation · 2e session","Messages à l'enseignant","Si j'ai besoin de plus d'aide"]},"en":{"ui":{"kick":"iLERNA LESSON","title":"In-person exams","start":"▶ TAP TO START","blocks":"☰ Blocks","blk":"BLOCK","lang":"Language","d":["Phone","Smartwatch","Headphones","Smart glasses"],"sheet":"ANSWER SHEET · QUESTION 1","e1":"Your Official Vocational Training (FP) centre","e2":"Transform your future!","again":"↻ Tap to replay"},"t":["Bolo, I have an in-person iLERNA exam and I'm really nervous!","Relax, Pipo. With a bit of preparation it will go great. I'll give you some tips.","OK... where do I start?","First: you have to go on the day, at the time and to the place of your registration.","And how early should I arrive?","Arrive 20 minutes early. That way you start calm.","And where do I check when and where my exam is? I forgot...","You can check your exam information in your iLERNA account, in the \"Exams\" section.","And what can I see there?","Your registrations appear there, both current and past ones.","And how long does the exam last?","The exam lasts one hour. And exam times are fixed.","What if I arrive a few minutes late?","You can still go in and take the exam, but the time is not extended. So it's better to arrive early.","Is there anything essential I must bring?","Yes: an official photo ID. It is essential.","And how should I bring it?","Preferably a physical copy, and it must be visible at all times.","One thing: I have an approved Special Educational Need. What do I do?","If you have requested and been granted a Special Educational Need, tell the teacher discreetly.","It will have been notified beforehand, but it's best to confirm it.","And if there is anything else we should know in order to help you, tell them. Teachers are there so you have the best possible experience at such an important event.","I feel much calmer now! I'm writing it all down.","Great. Now let me tell you what the exam will be like. There are two types: paper and computer.","Let's start with the paper exam.","And what do I need to bring?","At least two blue or black pens, and they must not be erasable.","OK. And when they hand me the exam?","Check that the exam you were given matches your exam session and that your name is correct.","And once you've checked, check it again!","What does the exam look like inside?","It has two parts: the question paper, which includes the scratch sheets, and the orange answer sheet.","Is the orange sheet important?","Hugely: it is the official answer to the exam. Only the answers marked on it are graded.","And when I finish?","Both documents are handed in at the end of the exam.","You cannot take photos or unstaple the sheets.","Can I use my own sheets for scratch work?","No. No sheets other than the ones given by the teachers will be accepted during the exam.","And how do I fill in the answer sheet?","To be valid, it must be filled in following the instructions at the top of the sheet.","To mark an answer, you make an X inside the box. Look: the box is a square with marked corners, and the X joins its diagonals.","And if I make a mistake?","To cancel it, you fill in the whole box.","And if I later want to recover it?","You draw a horizontal line below the box, on the mark provided.","And if you want to cancel it again, you fill it in up to that mark.","Can I use correction fluid to fix things?","No, no correction fluid or other correctors are allowed.","So my advice: before marking, double-check. Only one answer is true.","And what happens if I leave a question unanswered?","Nothing: it neither adds nor subtracts.","And if I answer and get it wrong?","If you get a question wrong, 25% of the value of a correct answer is deducted.","Phew, that's a lot of rules...","Relax: in any case, the teachers will explain it before the exam starts.","Still, pay attention to the order of the questions: it is vertical, by column.","The first column holds answers 1 to 20.","Each item has its number and four options to mark.","Do I have to fill in all 100 boxes?","No. You only mark as many answers as there are questions, even if the sheet has up to 100 boxes.","Very important: when you hand in the exam, sign in the box provided, checking once more that your details are correct.","Noted! I'll go over the sheet before handing it in.","Now, the computer exam. It takes place at official iLERNA Centers.","Do I have to bring my own computer?","No: the computers are provided by the center, in the corresponding room.","And how do I know which room I'm in?","The room assignment will be notified to you at the center.","And how does the exam work?","Right before it starts, the teacher will explain the process.","Can I bring something of my own to feel more comfortable?","Yes: you can bring your own mouse for extra comfort.","Perfect! Now I know what both types of exam are like.","One last thing about the exam: what to do if you have a doubt about a question.","And what if I have a doubt about a question?","Questions are verified and reviewed. If you still spot an error, tell the classroom teacher.","And what if I see a repeated question?","First check that it really is: sometimes there are small changes in the answers or in the wording, hard to notice at first.","If it is repeated, report it and give the same answer to both. One of them will be cancelled.","And what if I think there is an error?","Mention it: the teachers will notify the exam coordinator and try to give you an answer.","And in the meantime, carry on with the exam.","Got it! No panic.","Before finishing with the exams, some rules of respect that apply to both types.","Let's start with the classroom: you cannot eat in there.","And once the exam has started?","After the exam starts, you cannot make noise or talk.","And outside the classroom?","Outside the classroom, we keep respecting the other students, especially those who are studying.","Avoid talking loudly and other noises, like phone notifications.","Silence and respect! Got it.","And now, something else worth being clear about: electronic devices.","Electronic devices are not allowed in the exam.","Which ones? I always carry my phone...","The first one is exactly that: the mobile phone.","And the watch? It only tells the time...","A smartwatch is not just a watch: it can receive messages and store information. That's why it isn't allowed either.","And if I only listen to music to relax?","Not that either: headphones are out.","So, what about my glasses with camera and speakers?","Smart glasses are not allowed either. They can have a camera, microphone or connection even if they look like normal glasses. Regular glasses, without technology, are not a problem.","Let me see if I got it: phone, smartwatch, headphones and smart glasses. None in the exam.","Exactly. Everything else, stored away from the desk.","And if I need hearing aids or another assistive device?","Let the classroom teacher know, to avoid any suspicion.","That way there will be no surprises on exam day!","Speaking of devices: the calculator.","Can I bring it?","If you need it and it is allowed in your exam, leave it on the desk from the start.","Check that it works.","And turn off the sounds beforehand.","That way I won't bother anyone!","And there is another important thing: the temptation to copy.","Copying in the exam is a bad idea. Better to avoid the temptation.","And what happens if someone tries?","If someone is caught copying, their exam is withdrawn and they get a zero.","Ouch! And can't they take any other exam?","Yes, they can sit the rest of the exams. But nobody can take that zero away.","Got it. I'm going to be well prepared.","Once it's over, you may need a certificate.","Do I ask the teachers for it?","No, teachers don't issue them. They are downloaded from \"My account\".","And where exactly?","In the \"Exams\" section, click the three dots and the options appear there.","And what options are there?","The registration certificate, to prove that you have an exam.","And after the exam day, once you have taken the exam, you can also download the attendance certificate.","How handy! Everything from the account.","And if you disagree with your grade? You can request an exam review.","And when can I request it?","The period opens once all grades have been published in your academic record.","And where do I do it?","In \"My account\", in the \"Academic record\" section.","Inside each module you'll see your grade, and there is the \"Request review\" button.","And is there a lot of time?","Only the following 48 hours! You have to be very attentive.","Can I tell the teacher by private message?","Never. The review is not requested by private message to the teacher.","So, what do I have to do?","Fill in the request form, properly arguing your reasons, and sign it.","Then, that document is uploaded to the campus.","And if I do it in a hurry and explain nothing?","A review without documentation, or poorly argued, may be dismissed.","OK, I'll prepare it well. And will it take long?","It will be handled as soon as possible.","Let's move on to the final assessment. Let's start with the first exam session.","How is the grade calculated?","Each LO, that is, each learning outcome, will have the grade you get in the exam.","Then the individual average of each LO is calculated with the continuous assessment grade.","And how much does each part weigh?","60% is the grade of the first-session exam.","And 40% is the grade of the PACs, the continuous assessment tests.","And does that 40% always count?","You must pass the in-person global exam, that is, get a 5, for the continuous assessment weighting to apply.","But if I get a 4.6, are you sure that doesn't pass? It's almost a 5!","No. You need a 5 to pass.","Understood. I'll have to study properly and make sure I answer correctly, without taking risks.","And the module grade?","All LOs must be passed in order to pass the module.","The final grade is calculated as the weighted average of each LO.","And is it rounded?","The final grade of each LO is rounded from 0.5 up, as long as it rounds from fail to fail or from pass to pass.","It is not rounded from fail to pass.","And if I don't show up or don't pass all the LOs?","You will have a second session to pass the CA of the LOs you are missing, or the exam.","Let's move on to the second session. It is calculated the same way: 60% exam and 40% PAC.","Do I have to do the PACs again?","You only have to do them if you failed the CA, didn't do it, or failed the LO for that reason.","And if the CA was passed but I failed the exam?","The CA is kept for the second session. You only retake the exam.","And the other way round? If I pass the exam but fail on the average with the CA?","Then the exam grade is kept. You would only have to redo the second-session PAC.","And if I don't pass the second one either?","If you don't pass the subject in either of the two sessions, you will have to re-enroll and take the whole subject.","Better to pass the first time!","Another tip, about messages to the teacher.","If I have a doubt, do I just write to them?","Remember that during exam periods teachers are helping at the exams. That's why response times are longer.","So, what do I do?","Better to resolve your doubts in advance, and to be a little more patient.","And if I need more help?","For problems or doubts with the platform, and any question that isn't about teaching content, there is Student Support.","How do I contact them?","By phone, on 911 33 28 28, from 9:00 to 14:00 and from 15:30 to 19:00.","Or by email, at alumnos at ilernaonline dot com.","Great! Now I'm really ready for my exam.","Good luck, Pipo! And good luck to you too."],"c":["","","","Day · time · place of your registration","","Arrive 20 minutes early","","Your iLERNA account → Exams","","Current and past registrations","","Duration: 1 hour","","Time is not extended","","Official photo ID","","Preferably physical · always visible","","Have an approved SEN? Tell the teacher","Already notified, but confirm it","Anything else we should know? Tell them","","","Paper exam","","2 pens, blue or black · not erasable","","Is it your session? Is your name right?","Check it twice","","2 parts: question paper + orange sheet","","The orange sheet is the official answer","","Hand in both documents","No photos · no unstapling","","Only sheets from the teachers","","Follow the instructions at the top","Mark: an X inside the box","","Cancel: fill in the whole box","","Recover: a line under the box","Cancel again: fill up to the mark","","No correction fluid","Check before marking · only 1 is true","","Unanswered: nothing added or subtracted","","Wrong: minus 25% of a correct answer","","","Vertical order, by column","1st column: answers 1 to 20","Each number, four options","","Only as many answers as questions","When handing in: sign in the box","","Computer exam","","Computers provided by the center","","Rooms: notified at the center","","The teacher explains the process","","You can bring your own mouse","","","","Questions are reviewed","","Repeated: check first","Repeated: report it, answer the same","","An error? Mention it","Meanwhile, carry on with the exam","","","Respect in the classroom","","No noise or talking once the exam starts","","Outside the classroom: respect others","No loud talking · no notifications","","","","","","","","","","","","","","","","","Calculator","","Leave it on the desk from the start","Check that it works","Turn off the sounds","","","Copying is a bad idea","","Copying: exam withdrawn and a 0","","They can still sit the other exams","","","","Teachers don't issue certificates","","My account → Exams → ⋮ (3 dots)","","Registration certificate","Attendance certificate","","","","Once all grades are published","","My account → Academic record","Module → Request review","","Deadline: only 48 hours","","Never by private message","","Form: reasons argued and signed","Upload it to the campus","","No documents or poorly argued: dismissed","","","1st session","","Each LO has its exam grade","Individual average per LO with the CA","","Exam 60%","PAC 40%","","Pass the exam (5) to apply the CA","","A 4.6 is not a pass · minimum 5","","","All LOs passed","Weighted average of each LO","","Rounding from 0.5","Never from fail to pass","","2nd session","2nd session · 60% / 40%","","PACs only if you failed the CA","","CA kept · you only retake the exam","","Exam kept · you only redo the PAC","","Not passed in either: re-enrollment","","","","Teachers helping at the exams","","Ask in advance · be patient","","Student Support","","📞 911 33 28 28","✉ alumnos@ilernaonline.com","",""],"b":["Before the exam","Paper exam","Computer exam","Doubts during the exam","Rules of respect","Electronic devices","Calculator use","Don't copy","After the exam","Exam review","Assessment · 1st session","Assessment · 2nd session","Messages to the teacher","If I need more help"]},"it":{"ui":{"kick":"LEZIONE iLERNA","title":"Esami in presenza","start":"▶ TOCCA PER INIZIARE","blocks":"☰ Blocchi","blk":"BLOCCO","lang":"Lingua","d":["Cellulare","Smartwatch","Cuffie","Occhiali smart"],"sheet":"SCHEDA DI RISPOSTE · DOMANDA 1","e1":"Il tuo centro di Formazione Professionale ufficiale","e2":"Trasforma il tuo futuro!","again":"↻ Tocca per ripetere"},"t":["Bolo, ho un esame in presenza di iLERNA e sono molto nervoso!","Calmo, Pipo. Con un po' di preparazione andrà benissimo. Ti do qualche consiglio.","Va bene... da dove comincio?","Prima cosa: devi presentarti nel giorno, all'ora e nel luogo della tua iscrizione.","E con quanto anticipo arrivo?","Arriva 20 minuti prima. Così inizi con calma.","E dove vedo quando e dove si svolge il mio esame? Me lo sono dimenticato...","Puoi consultare le informazioni sul tuo esame nel tuo account iLERNA, nella sezione «Esami».","E cosa si vede lì?","Lì compaiono le tue iscrizioni, sia quelle attuali sia quelle passate.","E quanto dura l'esame?","L'esame dura un'ora. E gli orari degli esami sono fissi.","E se arrivo qualche minuto in ritardo?","Potrai entrare a fare l'esame, ma il tempo non viene prolungato. Quindi meglio arrivare presto.","C'è qualcosa di indispensabile da portare?","Sì: un documento di identità ufficiale con fotografia. È indispensabile.","E come lo porto?","Preferibilmente in formato fisico, e deve essere visibile in ogni momento.","Una cosa: mi è stata riconosciuta una Necessità Educativa Speciale. Cosa faccio?","Se hai richiesto e ottenuto una Necessità Educativa Speciale, dillo al docente con discrezione.","Sarà stato comunicato in precedenza, ma è meglio confermarlo.","E se c'è qualsiasi altra cosa che dobbiamo sapere per aiutarti, comunicala. I docenti sono lì perché tu viva la migliore esperienza in un evento così importante.","Sono già più tranquillo! Mi segno tutto.","Ottimo. Ora ti racconto come sarà l'esame. Ce ne sono due tipi: su carta e al computer.","Cominciamo dall'esame su carta.","E cosa devo portare?","Almeno due penne blu o nere, che non siano cancellabili.","Va bene. E quando mi consegnano l'esame?","Controlla che l'esame consegnato corrisponda alla tua sessione e che il tuo nome sia corretto.","E una volta controllato, ricontrolla!","E com'è fatto l'esame all'interno?","È composto da due parti: il testo, che include i fogli di brutta, e la scheda di risposte arancione.","E la scheda arancione è importante?","Moltissimo: è la risposta ufficiale all'esame. Si correggono solo le risposte segnate su di essa.","E alla fine?","Entrambi i documenti si consegnano al termine dell'esame.","Non si possono scattare foto né togliere le graffette dai fogli.","Posso usare fogli miei per la brutta?","No. Non verranno accettati fogli diversi da quelli consegnati dai docenti durante l'esame.","E per compilare la scheda, cosa faccio?","Per essere valida, deve essere compilata seguendo le istruzioni riportate nella parte superiore.","Per segnare una risposta, fai una X dentro il riquadro. Guarda: la casella è un quadrato con gli angoli segnati, e la X ne unisce le diagonali.","E se sbaglio?","Per annullarla, riempi completamente il riquadro.","E se poi voglio recuperarla?","Fai una linea orizzontale sotto il riquadro, nel segno apposito.","E se vuoi annullarla di nuovo, la riempi fino a quel segno.","Posso usare il correttore per correggere?","No, non si usa né il bianchetto né altri correttori.","Quindi il mio consiglio: prima di segnare, verifica. Una sola risposta è vera.","E cosa succede se non rispondo a una domanda?","Niente: non somma e non sottrae.","E se rispondo e sbaglio?","Se sbagli una domanda, si sottrae il 25 % del valore di una risposta corretta.","Uff, sono tante regole...","Tranquillo: in ogni caso, i docenti lo spiegheranno prima dell'inizio dell'esame.","Però attenzione all'ordine delle domande: è verticale, per colonna.","La prima colonna contiene le risposte da 1 a 20.","Ogni voce ha il suo numero e quattro opzioni da segnare.","Devo compilare tutte le 100 caselle?","No. Segni solo tante risposte quante sono le domande, anche se la scheda arriva fino a 100 caselle.","Molto importante: alla consegna dell'esame, firma nel riquadro apposito, ricontrollando che i tuoi dati siano corretti.","Segnato! Ripasserò la scheda prima di consegnare.","Ora, l'esame al computer. Si svolge nei Centri Ufficiali di iLERNA.","Devo portare il mio computer?","No: i computer sono forniti dal centro, nell'aula corrispondente.","E come faccio a sapere in quale aula sono?","La distribuzione delle aule ti sarà comunicata al centro.","E come funziona l'esame?","Subito prima di iniziare, il docente spiegherà la procedura.","Posso portare qualcosa di mio per stare più comodo?","Sì: puoi portare il tuo mouse, per maggiore comodità.","Perfetto! Ora so come sono i due tipi di esame.","Un'ultima cosa sull'esame: cosa fare se hai un dubbio su una domanda.","E se ho un dubbio su una domanda?","Le domande vengono verificate e riviste. Se nonostante questo noti un errore, dillo al docente dell'aula.","E se vedo una domanda ripetuta?","Prima verifica che sia davvero così: a volte ci sono piccole differenze nelle risposte o nel testo, difficili da notare a prima vista.","Se è ripetuta, segnalalo e rispondi la stessa cosa a entrambe. Una verrà annullata.","E se penso che ci sia un errore?","Segnalalo: i docenti lo comunicheranno al responsabile dell'esame e cercheranno di darti una risposta.","E nel frattempo, continua con l'esame.","Capito! Niente panico.","Prima di chiudere con gli esami, alcune regole di rispetto, valide per entrambi i tipi.","Cominciamo dall'aula: lì non si può mangiare.","E una volta iniziato l'esame?","Dopo l'inizio dell'esame, non si può fare rumore né parlare.","E fuori dall'aula?","Fuori dall'aula, continuiamo a rispettare gli altri studenti, soprattutto chi sta studiando.","Evita di parlare ad alta voce e altri rumori, come le notifiche del cellulare.","Silenzio e rispetto! Capito.","E ora, qualcosa che conviene avere ben chiaro: i dispositivi elettronici.","All'esame non sono ammessi i dispositivi elettronici.","Quali sono? Io ho sempre il cellulare con me...","Il primo è proprio quello: il telefono cellulare.","E l'orologio? Dà solo l'ora...","Uno smartwatch non è solo un orologio: può ricevere messaggi e memorizzare informazioni. Per questo non è ammesso neanche lui.","E se ascolto solo musica per rilassarmi?","Neanche: le cuffie restano fuori.","Allora, e i miei occhiali con fotocamera e altoparlanti?","Neanche gli occhiali smart. Possono avere fotocamera, microfono o connessione anche se sembrano occhiali normali. Quelli di sempre, senza tecnologia, non sono un problema.","Vediamo se ho capito: cellulare, smartwatch, cuffie e occhiali smart. Nessuno all'esame.","Esatto. Tutto il resto, riposto lontano dal banco.","E se ho bisogno di apparecchi acustici o di un altro dispositivo di supporto?","Comunicalo al docente dell'aula per evitare sospetti.","Così non ci saranno sorprese il giorno dell'esame!","A proposito di dispositivi: la calcolatrice.","Posso portarla?","Se ti serve ed è consentita nel tuo esame, lasciala sul banco fin dall'inizio.","Controlla che funzioni.","E disattiva prima i suoni.","Così non do fastidio a nessuno!","E c'è un'altra cosa importante: la tentazione di copiare.","Copiare all'esame è una pessima idea. Meglio evitare la tentazione.","E cosa succede se qualcuno ci prova?","Se qualcuno viene sorpreso a copiare, gli viene ritirato l'esame e prende zero.","Ahi! E non può più sostenere nessun altro esame?","Sì, potrà sostenere gli altri esami. Ma quello zero non glielo toglie più nessuno.","Capito. Mi preparerò bene.","Una volta finito, potresti aver bisogno di un certificato.","Lo chiedo ai docenti?","No, i docenti non li rilasciano. Si scaricano da «Il mio account».","E dove esattamente?","Nella sezione «Esami», clicchi sui tre puntini e lì compaiono le opzioni.","E quali opzioni ci sono?","Il certificato di iscrizione, per dimostrare che hai un esame.","E dopo la giornata, una volta sostenuto l'esame, puoi scaricare anche il certificato di presenza.","Che pratico! Tutto dall'account.","E se non sei d'accordo con il tuo voto? Puoi chiedere la revisione dell'esame.","E quando posso chiederla?","Il periodo si apre una volta pubblicati tutti i voti nel libretto.","E dove lo faccio?","In «Il mio account», nella sezione «Libretto».","All'interno di ogni modulo vedrai il tuo voto, e lì c'è il pulsante «Richiedi revisione».","E c'è molto tempo?","Solo le 48 ore successive! Bisogna stare molto attenti.","Posso dirlo al docente con un messaggio privato?","Mai. La revisione non si richiede con un messaggio privato al docente.","Allora, cosa devo fare?","Compilare il modulo di richiesta, argomentando correttamente i motivi, e firmarlo.","Poi, quel documento si carica sul campus.","E se lo faccio in fretta e senza spiegare niente?","Una revisione senza documentazione, o argomentata male, potrà essere respinta.","Va bene, la preparo bene. E ci metteranno molto?","Verrà gestita il prima possibile.","Passiamo alla valutazione finale. Cominciamo dalla prima sessione.","Come si calcola il voto?","Ogni RA, cioè ogni risultato di apprendimento, avrà il voto che ottieni all'esame.","Poi si fa la media individuale di ogni RA con il voto della valutazione continua.","E quanto pesa ogni parte?","Il 60 % è il voto dell'esame di prima sessione.","E il 40 % è il voto delle PAC, le prove di valutazione continua.","E quel 40 % conta sempre?","Devi superare l'esame globale in presenza, cioè ottenere un 5, perché si applichi la ponderazione della VC.","Ma se prendo 4,6, sicuro che non passa? È quasi un 5!","No. Bisogna ottenere un 5 per passare.","Capito. Dovrò studiare bene e assicurarmi di rispondere correttamente, senza rischiare.","E il voto del modulo?","Tutti gli RA devono essere superati per superare il modulo.","Il voto finale si calcola con la media ponderata di ogni RA.","E si arrotonda?","Il voto finale di ogni RA si arrotonda a partire da 0,5, purché si arrotondi da insufficiente a insufficiente o da sufficiente a sufficiente.","Non si arrotonda da insufficiente a sufficiente.","E se non mi presento o non supero tutti gli RA?","Avrai a disposizione una seconda sessione per superare la VC degli RA mancanti, o l'esame.","Passiamo alla seconda sessione. Si calcola allo stesso modo: 60 % esame e 40 % PAC.","Devo rifare le PAC?","Dovrai farle solo se hai bocciato la VC, non l'hai svolta, o hai bocciato l'RA per questo motivo.","E se la VC era superata ma ho bocciato l'esame?","La VC viene conservata per la seconda sessione. Ripeti solo l'esame.","E al contrario? Se supero l'esame ma non passo per la media con la VC?","Allora si conserva il voto dell'esame. Dovresti solo rifare la PAC di seconda sessione.","E se non supero nemmeno la seconda?","Se non superi la materia in nessuna delle due sessioni, dovrai reiscriverti e seguire l'intera materia.","Meglio passare al primo colpo!","Un altro consiglio, sui messaggi al docente.","Se ho un dubbio, gli scrivo e basta?","Ricorda che nei periodi d'esame i docenti sono impegnati ad aiutare durante le prove. Per questo i tempi di risposta sono più lunghi.","Allora, cosa faccio?","Meglio risolvere i dubbi in anticipo, e avere un po' più di pazienza.","E se ho bisogno di più aiuto?","Per problemi o dubbi con la piattaforma, e per qualsiasi dubbio che non riguardi la didattica, c'è l'Assistenza agli Studenti.","Come li contatto?","Per telefono, al 911 33 28 28, dalle 9:00 alle 14:00 e dalle 15:30 alle 19:00.","Oppure via e-mail, a alumnos chiocciola ilernaonline punto com.","Ottimo! Ora sono davvero pronto per il mio esame.","In bocca al lupo, Pipo! E in bocca al lupo anche a te."],"c":["","","","Giorno · ora · luogo della tua iscrizione","","Arriva 20 minuti prima","","Il tuo account iLERNA → Esami","","Iscrizioni attuali e passate","","Durata: 1 ora","","Il tempo non viene prolungato","","Documento ufficiale con fotografia","","Meglio in formato fisico · sempre visibile","","Hai una NEE riconosciuta? Dillo al docente","Già comunicato, ma meglio confermare","Altro che dobbiamo sapere? Dillo","","","Esame su carta","","2 penne blu o nere · non cancellabili","","È la tua sessione? Il tuo nome?","Controlla due volte","","2 parti: testo + scheda arancione","","La scheda arancione è la risposta ufficiale","","Si consegnano entrambi i documenti","Niente foto · non togliere le graffette","","Solo i fogli dei docenti","","Segui le istruzioni in alto","Segnare: una X dentro il riquadro","","Annullare: riempire tutto il riquadro","","Recuperare: una linea sotto il riquadro","Annullare di nuovo: riempire fino al segno","","Niente bianchetto né correttori","Verifica prima di segnare · solo 1 vera","","Senza risposta: né più né meno","","Errore: meno 25 % di una risposta corretta","","","Ordine verticale, per colonna","1ª colonna: risposte da 1 a 20","Ogni numero, quattro opzioni","","Solo tante risposte quante domande","Alla consegna: firma nel riquadro","","Esame al computer","","Computer forniti dal centro","","Aule: comunicate al centro","","Il docente spiega la procedura","","Puoi portare il tuo mouse","","","","Le domande vengono riviste","","Ripetuta: prima verifica","Ripetuta: segnalalo e rispondi uguale","","Un errore? Segnalalo","Intanto, continua con l'esame","","","Rispetto in aula","","Niente rumore né parole a esame iniziato","","Fuori dall'aula: rispetto per gli altri","Niente voce alta · niente notifiche","","","","","","","","","","","","","","","","","Calcolatrice","","Lasciala sul banco fin dall'inizio","Controlla che funzioni","Disattiva i suoni","","","Copiare è una pessima idea","","Copiare: esame ritirato e uno 0","","Può sostenere gli altri esami","","","","I docenti non rilasciano certificati","","Il mio account → Esami → ⋮ (3 puntini)","","Certificato di iscrizione","Certificato di presenza","","","","Quando tutti i voti sono pubblicati","","Il mio account → Libretto","Modulo → Richiedi revisione","","Termine: solo 48 ore","","Mai con messaggio privato","","Modulo: motivi argomentati e firmato","Caricalo sul campus","","Senza documenti o mal argomentata: respinta","","","1ª sessione","","Ogni RA ha il suo voto d'esame","Media individuale per RA con la VC","","Esame 60 %","PAC 40 %","","Esame superato (5) per applicare la VC","","Con 4,6 non si passa · minimo 5","","","Tutti gli RA superati","Media ponderata di ogni RA","","Arrotondamento da 0,5","Mai da insufficiente a sufficiente","","2ª sessione","2ª sessione · 60 % / 40 %","","PAC solo se hai bocciato la VC","","VC conservata · ripeti solo l'esame","","Esame conservato · rifai solo la PAC","","Non superata: reiscrizione","","","","Docenti impegnati negli esami","","Chiedi in anticipo · pazienza","","Assistenza agli Studenti","","📞 911 33 28 28","✉ alumnos@ilernaonline.com","",""],"b":["Prima dell'esame","Esame su carta","Esame al computer","Dubbi durante l'esame","Regole di rispetto","Dispositivi elettronici","Uso della calcolatrice","Non copiare","Dopo l'esame","Revisione dell'esame","Valutazione · 1ª sessione","Valutazione · 2ª sessione","Messaggi al docente","Se ho bisogno di più aiuto"]},"ro":{"ui":{"kick":"LECȚIE iLERNA","title":"Examene cu prezență","start":"▶ ATINGE PENTRU A ÎNCEPE","blocks":"☰ Blocuri","blk":"BLOC","lang":"Limbă","d":["Telefon","Smartwatch","Căști","Ochelari inteligenți"],"sheet":"FOAIA DE RĂSPUNSURI · ÎNTREBAREA 1","e1":"Centrul tău oficial de Formare Profesională","e2":"Transformă-ți viitorul!","again":"↻ Atinge pentru a relua"},"t":["Bolo, am un examen cu prezență fizică la iLERNA și sunt foarte emoționat!","Liniștește-te, Pipo. Cu puțină pregătire o să meargă foarte bine. Îți dau câteva sfaturi.","Bine... de unde încep?","Mai întâi: trebuie să te prezinți în ziua, la ora și la locul înscrierii tale.","Și cu cât timp înainte ajung?","Ajungi cu 20 de minute mai devreme. Așa începi relaxat.","Și unde văd când și unde e examenul meu? Am uitat...","Poți consulta informațiile despre examen în contul tău iLERNA, la secțiunea „Examene”.","Și ce se vede acolo?","Acolo apar înscrierile tale, atât cele actuale, cât și cele din trecut.","Și cât durează examenul?","Examenul durează o oră. Iar orele examenelor sunt fixe.","Și dacă ajung cu câteva minute întârziere?","Vei putea intra să dai examenul, dar timpul nu se prelungește. Așa că e mai bine să ajungi devreme.","Există ceva esențial pe care trebuie să-l port la mine?","Da: un act de identitate oficial cu fotografie. Este esențial.","Și cum îl aduc?","De preferat în format fizic, și trebuie să fie vizibil tot timpul.","Ceva: mi s-a aprobat o Nevoie Educațională Specială. Ce fac?","Dacă ai solicitat și ți s-a aprobat o Nevoie Educațională Specială, spune-i profesorului cu discreție.","Va fi fost notificat în prealabil, dar e mai bine să confirmi.","Și dacă mai există orice altceva ce trebuie să știm ca să te ajutăm, spune-le. Profesorii sunt acolo ca tu să ai cea mai bună experiență la un eveniment atât de important.","Sunt deja mai liniștit! Îmi notez totul.","Perfect. Acum îți spun cum va fi examenul. Sunt două tipuri: pe hârtie și la calculator.","Să începem cu examenul pe hârtie.","Și ce trebuie să iau cu mine?","Cel puțin două pixuri albastre sau negre, care să nu se poată șterge.","Bine. Și când primesc examenul?","Verifică dacă examenul primit corespunde sesiunii tale și dacă numele tău este corect.","Iar după ce ai verificat, verifică din nou!","Și cum e făcut examenul pe dinăuntru?","Are două părți: enunțul, care include foile de ciornă, și foaia portocalie de răspunsuri.","Și foaia portocalie e importantă?","Foarte: este răspunsul oficial la examen. Se corectează doar răspunsurile marcate pe ea.","Și la sfârșit?","Ambele documente se predau la finalul examenului.","Nu se pot face fotografii și nu se pot desface capsele foilor.","Pot folosi foile mele pentru ciornă?","Nu. Nu se vor accepta alte foi în afară de cele oferite de profesori în timpul examenului.","Și pentru a completa foaia, ce fac?","Ca să fie validă, trebuie completată respectând instrucțiunile din partea de sus.","Ca să marchezi un răspuns, faci un X în interiorul căsuței. Uite: căsuța este un pătrat cu colțurile marcate, iar X unește diagonalele lui.","Și dacă greșesc?","Ca să-l anulezi, umpli complet căsuța.","Și dacă apoi vreau să-l recuperez?","Tragi o linie orizontală sub căsuță, pe marcajul special.","Iar dacă vrei să-l anulezi din nou, îl umpli până la acel marcaj.","Pot folosi corector ca să corectez?","Nu, nu se folosește nici lichid corector, nici alte corectoare.","Așa că sfatul meu: înainte de a marca, verifică. Doar un răspuns este adevărat.","Și ce se întâmplă dacă nu răspund la o întrebare?","Nimic: nu adaugă și nu scade.","Și dacă răspund și greșesc?","Dacă greșești o întrebare, se scade 25 % din valoarea unui răspuns corect.","Uf, sunt multe reguli...","Liniștește-te: în orice caz, profesorii le vor explica înainte de începerea examenului.","Dar atenție la ordinea întrebărilor: este verticală, pe coloană.","Prima coloană conține răspunsurile de la 1 la 20.","Fiecare rând are numărul său și patru opțiuni de marcat.","Trebuie să completez toate cele 100 de căsuțe?","Nu. Marchezi doar atâtea răspunsuri câte întrebări sunt, chiar dacă foaia are până la 100 de căsuțe.","Foarte important: la predarea examenului, semnează în căsuța special destinată, verificând încă o dată că datele tale sunt corecte.","Notat! O să verific foaia încă o dată înainte să o predau.","Acum, examenul la calculator. Se desfășoară în Centrele Oficiale iLERNA.","Trebuie să-mi aduc propriul calculator?","Nu: calculatoarele sunt puse la dispoziție de centru, în sala corespunzătoare.","Și cum aflu în ce sală sunt?","Repartizarea sălilor ți se va comunica la centru.","Și cum decurge examenul?","Chiar înainte de început, profesorul va explica procesul.","Pot aduce ceva al meu ca să fiu mai confortabil?","Da: poți aduce propriul mouse, pentru mai mult confort.","Perfect! Acum știu cum sunt cele două tipuri de examen.","Un ultim lucru despre examen: ce faci dacă ai o nelămurire la o întrebare.","Și dacă am o nelămurire la o întrebare?","Întrebările sunt verificate și revizuite. Dacă totuși observi o greșeală, spune-i profesorului din sală.","Și dacă văd o întrebare repetată?","Mai întâi verifică dacă chiar așa este: uneori există mici modificări în răspunsuri sau în enunț, greu de observat la prima vedere.","Dacă este repetată, anunță și răspunde la fel la ambele. Una va fi anulată.","Și dacă cred că există o greșeală?","Spune-o: profesorii vor anunța responsabilul examenului și vor încerca să-ți dea un răspuns.","Iar între timp, continuă examenul.","Am înțeles! Fără panică.","Înainte să încheiem cu examenele, câteva reguli de respect, valabile pentru ambele tipuri.","Să începem cu sala: acolo nu se poate mânca.","Și după ce începe examenul?","După începerea examenului, nu se poate face zgomot și nu se poate vorbi.","Și în afara sălii?","În afara sălii, continuăm să-i respectăm pe ceilalți studenți, mai ales pe cei care învață.","Evită să vorbești tare și alte zgomote, precum notificările telefonului.","Liniște și respect! Am înțeles.","Și acum, ceva ce merită să știi clar: dispozitivele electronice.","La examen nu sunt permise dispozitivele electronice.","Care sunt? Eu am mereu telefonul la mine...","Primul este chiar acela: telefonul mobil.","Dar ceasul? Arată doar ora...","Un smartwatch nu este doar un ceas: poate primi mesaje și poate stoca informații. De aceea nici el nu este permis.","Și dacă ascult doar muzică ca să mă relaxez?","Nici asta: căștile rămân în afară.","Atunci, ce facem cu ochelarii mei cu cameră și difuzoare?","Nici ochelarii inteligenți. Pot avea cameră, microfon sau conexiune chiar dacă par ochelari obișnuiți. Ochelarii obișnuiți, fără tehnologie, nu sunt o problemă.","Să văd dacă am înțeles: telefon, smartwatch, căști și ochelari inteligenți. Niciunul la examen.","Exact. Tot restul, depozitat departe de bancă.","Și dacă am nevoie de aparat auditiv sau alt dispozitiv de ajutor?","Anunță-l pe profesorul din sală, ca să eviți suspiciunile.","Așa nu vor fi surprize în ziua examenului!","Vorbind de dispozitive: calculatorul de buzunar.","Pot să-l aduc?","Dacă ai nevoie de el și este permis la examenul tău, lasă-l pe bancă încă de la început.","Verifică dacă funcționează.","Și dezactivează sunetele în prealabil.","Așa nu deranjez pe nimeni!","Și mai este un lucru important: tentația de a copia.","Să copiezi la examen este o idee proastă. Mai bine evită tentația.","Și ce se întâmplă dacă încearcă cineva?","Dacă cineva este prins copiind, i se retrage examenul și primește zero.","Vai! Și nu mai poate da niciun alt examen?","Ba da, va putea susține celelalte examene. Dar acel zero nu i-l mai șterge nimeni.","Am înțeles. O să mă pregătesc bine.","După ce se termină, ai putea avea nevoie de o adeverință.","O cer de la profesori?","Nu, profesorii nu le eliberează. Se descarcă din „Contul meu”.","Și unde anume?","La secțiunea „Examene”, apeși pe cele trei puncte și acolo apar opțiunile.","Și ce opțiuni există?","Adeverința de înscriere, pentru a dovedi că ai un examen.","Iar după ziua examenului, odată susținut, poți descărca și adeverința de prezență.","Ce practic! Totul din cont.","Și dacă nu ești de acord cu nota ta? Poți cere revizuirea examenului.","Și când pot s-o cer?","Perioada se deschide după ce toate notele au fost publicate în dosar.","Și unde o fac?","În „Contul meu”, la secțiunea „Dosar”.","În fiecare modul vei vedea nota ta, și acolo este butonul „Solicită revizuire”.","Și avem mult timp?","Doar următoarele 48 de ore! Trebuie să fii foarte atent.","Pot să-i spun profesorului printr-un mesaj privat?","Niciodată. Revizuirea nu se cere prin mesaj privat către profesor.","Atunci, ce trebuie să fac?","Să completezi formularul de solicitare, argumentând corect motivele, și să-l semnezi.","Apoi, documentul se încarcă pe campus.","Și dacă îl fac în grabă și fără să explic nimic?","O revizuire fără documentație, sau prost argumentată, poate fi respinsă.","Bine, o pregătesc bine. Și va dura mult?","Va fi soluționată cât mai repede posibil.","Să trecem la evaluarea finală. Începem cu prima sesiune.","Cum se calculează nota?","Fiecare RA, adică fiecare rezultat al învățării, va avea nota pe care o obții la examen.","Apoi se face media individuală a fiecărui RA cu nota evaluării continue.","Și cât cântărește fiecare parte?","60 % este nota examenului din prima sesiune.","Iar 40 % este nota PAC-urilor, probele de evaluare continuă.","Și cei 40 % contează mereu?","Trebuie să promovezi examenul global cu prezență, adică să obții un 5, ca să se aplice ponderea EC.","Dar dacă iau 4,6, ești sigur că nu trece? E aproape 5!","Nu. Trebuie să obții 5 ca să promovezi.","Am înțeles. Va trebui să învăț bine și să mă asigur că răspund corect, fără să risc.","Și nota modulului?","Toți RA trebuie promovați ca să promovezi modulul.","Nota finală se calculează prin media ponderată a fiecărui RA.","Și se rotunjește?","Nota finală a fiecărui RA se rotunjește începând de la 0,5, atâta timp cât se rotunjește de la nepromovat la nepromovat sau de la promovat la promovat.","Nu se rotunjește de la nepromovat la promovat.","Și dacă nu mă prezint sau nu promovez toți RA?","Vei avea la dispoziție o a doua sesiune pentru a promova EC la RA-urile care îți lipsesc, sau examenul.","Să trecem la a doua sesiune. Se calculează la fel: 60 % examen și 40 % PAC.","Trebuie să refac PAC-urile?","Va trebui să le faci doar dacă ai picat EC, nu ai făcut-o, sau ai picat RA din acest motiv.","Și dacă EC era promovată, dar am picat examenul?","EC se păstrează pentru a doua sesiune. Repeți doar examenul.","Și invers? Dacă promovez examenul, dar pic la media cu EC?","Atunci se păstrează nota examenului. Ar trebui doar să refaci PAC-ul din sesiunea a doua.","Și dacă nu promovez nici a doua sesiune?","Dacă nu promovezi materia în niciuna dintre cele două sesiuni, va trebui să te reînscrii și să parcurgi materia completă.","Mai bine promovez din prima!","Un alt sfat, despre mesajele către profesor.","Dacă am o nelămurire, îi scriu pur și simplu?","Ține minte că în perioada examenelor profesorii ajută la examene. De aceea timpii de răspuns sunt mai lungi.","Atunci, ce fac?","Mai bine rezolvi nelămuririle din timp, și ai puțină răbdare în plus.","Și dacă am nevoie de mai mult ajutor?","Pentru probleme sau nelămuriri legate de platformă, și orice întrebare care nu ține de pedagogie, există Asistența pentru Studenți.","Cum îi contactez?","Prin telefon, la 911 33 28 28, între 9:00 și 14:00 și între 15:30 și 19:00.","Sau prin e-mail, la alumnos arond ilernaonline punct com.","Grozav! Acum sunt cu adevărat pregătit pentru examenul meu.","Mult succes, Pipo! Și mult succes și ție."],"c":["","","","Zi · oră · locul înscrierii tale","","Ajunge cu 20 de minute înainte","","Contul tău iLERNA → Examene","","Înscrieri actuale și trecute","","Durată: 1 oră","","Timpul nu se prelungește","","Act oficial cu fotografie","","De preferat fizic · mereu vizibil","","Ai o NES aprobată? Spune-i profesorului","Notificat deja, dar confirmă","Altceva ce trebuie să știm? Spune","","","Examen pe hârtie","","2 pixuri albastre sau negre · nu se șterg","","E sesiunea ta? E numele tău?","Verifică de două ori","","2 părți: enunț + foaia portocalie","","Foaia portocalie este răspunsul oficial","","Se predau ambele documente","Fără fotografii · nu desface capsele","","Doar foile date de profesori","","Urmează instrucțiunile de sus","Marcare: un X în căsuță","","Anulare: umple toată căsuța","","Recuperare: o linie sub căsuță","Anulare din nou: umple până la marcaj","","Fără corector","Verifică înainte să marchezi · doar 1 corect","","Fără răspuns: nici plus, nici minus","","Greșeală: minus 25 % dintr-un răspuns corect","","","Ordine verticală, pe coloană","Coloana 1: răspunsurile 1–20","Fiecare număr, patru opțiuni","","Doar atâtea răspunsuri câte întrebări","La predare: semnează în căsuță","","Examen la calculator","","Calculatoare oferite de centru","","Săli: comunicate la centru","","Profesorul explică procesul","","Poți aduce propriul mouse","","","","Întrebările sunt revizuite","","Repetată: verifică mai întâi","Repetată: anunță și răspunde la fel","","O greșeală? Spune-o","Între timp, continuă examenul","","","Respect în sală","","Fără zgomot și fără vorbit după începere","","În afara sălii: respect față de ceilalți","Fără voce tare · fără notificări","","","","","","","","","","","","","","","","","Calculator","","Lasă-l pe bancă de la început","Verifică dacă funcționează","Dezactivează sunetele","","","A copia e o idee proastă","","Copiere: examen retras și un 0","","Poate da celelalte examene","","","","Profesorii nu eliberează adeverințe","","Contul meu → Examene → ⋮ (3 puncte)","","Adeverință de înscriere","Adeverință de prezență","","","","Când toate notele sunt publicate","","Contul meu → Dosar","Modul → Solicită revizuire","","Termen: doar 48 de ore","","Niciodată prin mesaj privat","","Formular: motive argumentate și semnat","Încarcă-l pe campus","","Fără documente sau prost argumentată: respinsă","","","Sesiunea 1","","Fiecare RA are nota de examen","Medie individuală pe RA cu EC","","Examen 60 %","PAC 40 %","","Examen promovat (5) ca să se aplice EC","","Cu 4,6 nu se promovează · minim 5","","","Toți RA promovați","Medie ponderată a fiecărui RA","","Rotunjire de la 0,5","Niciodată de la nepromovat la promovat","","Sesiunea 2","Sesiunea 2 · 60 % / 40 %","","PAC doar dacă ai picat EC","","EC păstrată · repeți doar examenul","","Examen păstrat · refaci doar PAC-ul","","Nepromovat: reînscriere","","","","Profesori ocupați cu examenele","","Întreabă din timp · răbdare","","Asistența pentru Studenți","","📞 911 33 28 28","✉ alumnos@ilernaonline.com","",""],"b":["Înainte de examen","Examen pe hârtie","Examen la calculator","Nelămuriri în timpul examenului","Reguli de respect","Dispozitive electronice","Folosirea calculatorului","Nu copia","După examen","Revizuirea examenului","Evaluare · Sesiunea 1","Evaluare · Sesiunea 2","Mesaje către profesor","Dacă am nevoie de mai mult ajutor"]},"ar":{"ui":{"kick":"درس iLERNA","title":"الامتحانات الحضورية","start":"▶ كليكي باش تبدا","blocks":"☰ الأجزاء","blk":"الجزء","lang":"اللغة","d":["التيليفون","الساعة الذكية","السماعات","النظارات الذكية"],"sheet":"ورقة الأجوبة · السؤال 1","e1":"المركز الرسمي ديالك للتكوين المهني (FP)","e2":"بدّل مستقبلك!","again":"↻ كليكي باش تعاود"},"t":["بولو، عندي امتحان حضوري ديال iLERNA وأنا مقلق بزاف!","هدّا آ بيبو، شوية ديال التحضير وغادي يدوز مزيان. غادي نعطيك شي نصائح.","هاه... منين نبدا؟","لولا: خاصك تمشي نهار، وفالوقت، وفالمكان ديال التسجيل ديالك.","وقداش من وقت قبل نوصل؟","وصل بعشرين دقيقة قبل. هكاك تبدا مرتاح.","وفين نشوف إمتى وفين الامتحان ديالي؟ نسيت...","تقدر تشوف معلومات الامتحان فحسابك ديال iLERNA، فقسم «الامتحانات».","وشنو كيبان تما؟","كيبانو ليك التسجيلات ديالك، الحالية والفايتة.","وقداش كيدوم الامتحان؟","الامتحان كيدوم ساعة وحدة. وأوقات الامتحانات ثابتة.","وإلا وصلت متأخر شي دقايق؟","غادي تقدر تدخل وتدوز الامتحان، ولكن الوقت ما كيتزادش. علاش الأحسن توصل بكري.","واش كاين شي حاجة ضرورية خاصني نجيبها؟","إيه: وثيقة هوية رسمية فيها تصويرة. هادي ضرورية.","وكيفاش نجيبها؟","الأحسن تكون نسخة ورقية، وخاصها تبقى باينة فاش كاع الوقت.","حاجة وحدة: عندي احتياج تربوي خاص موافق عليه. شنو ندير؟","إلا كنتي طلبتي احتياج تربوي خاص وتوافق عليه، قولها للأستاذ(ة) بهدوء ودون ضجة.","غادي يكون مخبّر قبل، ولكن الأحسن تأكد ليه.","وإلا كان شي حاجة أخرى خاصنا نعرفوها باش نعاونوك، قولها ليهم. الأساتذة كاينين باش تعيش أحسن تجربة فحدث مهم بحال هادا.","دابا ولّيت مرتاح! غادي نكتب كلشي.","زوين. دابا غادي نشرح ليك كيفاش غادي يكون الامتحان. كاين جوج أنواع: ورقي وعلى الكمبيوتر.","نبداو بالامتحان الورقي.","وشنو خاصني نجيب؟","على الأقل جوج ستيلوات زرقين ولا كحلين، وما يتمسحوش.","مزيان. وملي يعطيوني الامتحان؟","تأكد بلي الامتحان لي عطاوك هو ديال الدورة ديالك وبلي سميتك مكتوبة مزيان.","وملي تتأكد، عاود تأكد!","وكيفاش كيكون الامتحان من الداخل؟","فيه جوج ديال الأجزاء: الأسئلة، لي فيها ورقات المسودة، وورقة الأجوبة البرتقالية.","وواش الورقة البرتقالية مهمة؟","بزاف: هي الجواب الرسمي ديال الامتحان. كيتصححو غير الأجوبة لي معلمين فيها.","وملي نكمل؟","الوثيقتين كيتسلمو فآخر الامتحان.","ما كيجوزش تصور ولا تفتح الكرافة ديال الورقات.","واش نقدر نستعمل ورقات ديالي للمسودة؟","لا. ما غاديش يتقبلو شي ورقات غير لي عطاوك الأساتذة فالامتحان.","وباش نعمر الورقة، شنو ندير؟","باش تكون صحيحة، خاصها تتعمر بالتعليمات لي مكتوبين فوق فيها.","باش تعلّم جواب، كتدير X داخل المربع. شوف: الخانة هي مربع بالزوايا معلمين، والـ X كتوصل بين الأقطار ديالو.","وإلا غلطت؟","باش تلغيه، كتعمر المربع كامل.","وإلا بغيت من بعد نرجعو؟","كتدير خط أفقي تحت المربع، فالعلامة المخصصة.","وإلا بغيتي تلغيه مرة أخرى، كتعمرو حتى لهاد العلامة.","واش نقدر نستعمل التيبكس باش نصحح؟","لا، ما كيتستعملش التيبكس ولا شي مصحح آخر.","إذن نصيحتي: قبل ما تعلّم، تأكد. غير جواب واحد هو الصحيح.","وشنو كيوقع إلا ما جاوبتش على سؤال؟","والو: ما كيزيد ما كينقص.","وإلا جاوبت وغلطت؟","إلا غلطتي فشي سؤال، كيتنقص 25 % من قيمة جواب صحيح.","أوف، بزاف ديال القواعد...","هدّا: ففي كل الأحوال، الأساتذة غادي يشرحو هادشي قبل ما يبدا الامتحان.","ولكن انتبه لترتيب الأسئلة: هو عمودي، بالعمود.","العمود الأول فيه الأجوبة من 1 حتى 20.","كل رقم عندو أربع خيارات للتعليم.","واش خاصني نعمر الـ100 خانة؟","لا. كتعلّم غير بعدد الأسئلة لي كاينين، حتى إلا كانت الورقة فيها حتى 100 خانة.","مهم بزاف: فاش تسلّم الامتحان، وقّع فالمربع المخصص، وتأكد مرة أخرى بلي المعلومات ديالك صحاح.","فهمت! غادي نراجع الورقة قبل ما نسلّم.","دابا الامتحان على الكمبيوتر. كيتدار فالمراكز الرسمية ديال iLERNA.","واش خاصني نجيب الكمبيوتر ديالي؟","لا: الكمبيوترات كيوفرها المركز، فالقاعة المناسبة.","وكيفاش نعرف فأي قاعة غادي نكون؟","توزيع القاعات غادي يعلموك بيه فالمركز.","وكيفاش كيدوز الامتحان؟","قبل ما يبدا الامتحان بشوية، الأستاذ(ة) غادي يشرح كيفاش كيتدار.","واش نقدر نجيب شي حاجة ديالي باش نكون مرتاح؟","إيه: تقدر تجيب الفأرة ديالك، باش تكون مرتاح أكثر.","زوين! دابا عرفت كيفاش هوما جوج أنواع الامتحان.","حاجة أخيرة على الامتحان: شنو دير إلا كان عندك شك فشي سؤال.","وإلا كان عندي شك فشي سؤال؟","الأسئلة كيتأكدو منها وكيتراجعو. وإلا بقيتي لقيتي شي غلط، قولو للأستاذ(ة) ديال القاعة.","وإلا شفت سؤال مكرر؟","لولا تأكد بلي هو هكذا: بعض المرات كاين تغييرات صغار فالأجوبة ولا فالسؤال، صعيب تلاحظها من أول نظرة.","إلا كان مكرر، بلّغ وجاوب بنفس الجواب فالسؤالين. واحد منهم غادي يتلغى.","وإلا ظنيت بلي كاين شي غلط؟","قولو: الأساتذة غادي يبلغو المسؤول على الامتحان وغادي يحاولو يعطيوك جواب.","وفهاد الوقت، كمّل الامتحان.","فهمت! بلا هلع.","قبل ما نكملو الامتحانات، شي قواعد ديال الاحترام، صالحة للنوعين.","نبداو بالقاعة: تما ما كيجوزش تاكل.","وملي يبدا الامتحان؟","من بعد ما يبدا الامتحان، ما كيجوزش دير الضجة ولا تهضر.","وبرا القاعة؟","برا القاعة، كنبقاو كنحترمو الطلبة الآخرين، خصوصا لي كيقراو.","تجنب الهضرة بصوت عالي والضجات الأخرى، بحال إشعارات التيليفون.","السكات والاحترام! فهمت.","ودابا، حاجة مزيان تكون واضحة: الأجهزة الإلكترونية.","الأجهزة الإلكترونية ما مسموحش بيها فالامتحان.","أشنو هما؟ أنا ديما كنكون حامل التيليفون...","الأول هو هادا بالضبط: التيليفون.","والمونطرة؟ هي غير كتعطي الوقت...","الساعة الذكية ماشي غير ساعة: كتقدر تستقبل الرسائل وتخزن المعلومات. علاش حتى هي ما مسموحش بيها.","وإلا كنتسنّت غير لموسيقى باش نرتاح؟","حتى هادي لا: السماعات برا.","إذن، والنظارات ديالي لي فيها كاميرا وهاوت-بارلور؟","النظارات الذكية حتى هي لا. يقدرو يكون فيهم كاميرا، ميكرو ولا اتصال حتى إلا بانو نظارات عادية. النظارات العادية، بلا تكنولوجيا، ما فيها والو.","نشوف واش فهمت: التيليفون، الساعة الذكية، السماعات والنظارات الذكية. حتى واحد ما يدخل للامتحان.","هاكا. وكلشي آخر، يتحط بعيد على الطاولة.","وإلا كنت محتاج سماعة للسمع ولا شي جهاز آخر للمساعدة؟","بلّغ الأستاذ(ة) ديال القاعة باش ما يبقاش شي شك.","هكاك ما يكونش شي مفاجأة نهار الامتحان!","ملي هضرنا على الأجهزة: الآلة الحاسبة.","واش نقدر نجيبها؟","إلا كنتي محتاجها وكانت مسموحة فالامتحان ديالك، خليها فالطاولة من البداية.","تأكد بلي كتخدم.","وطفي الأصوات قبل.","هكاك ما نزعجش حتى واحد!","وكاين حاجة أخرى مهمة: إغراء الغش.","الغش فالامتحان فكرة خايبة. الأحسن تبعد على الإغراء.","وشنو كيوقع إلا حاول شي واحد؟","إلا تشدّ شي واحد كيغش، كيتسحب ليه الامتحان وكياخد صفر.","آه! وما بقاش يقدر يدوز شي امتحان آخر؟","لا، يقدر يدوز باقي الامتحانات. ولكن هاد الصفر ما غادي يشيلو حتى واحد.","فهمت. غادي نكون محضّر مزيان.","ملي تكمل، يمكن تحتاج شي شهادة.","واش نطلبها من الأساتذة؟","لا، الأساتذة ما كيعطيوهاش. كتنزل من «حسابي».","وفين بالضبط؟","فقسم «الامتحانات»، كتضغط على التلات نقاط وتما كيبانو الخيارات.","وشنو هما الخيارات؟","شهادة التسجيل، باش تثبت بلي عندك امتحان.","وملي يدوز النهار، وملي دوزتي الامتحان، تقدر تنزل حتى شهادة الحضور.","ياك مزيان! كلشي من الحساب.","وإلا ما كنتيش موافق على النقطة ديالك؟ تقدر تطلب مراجعة الامتحان.","وإمتى نقدر نطلبها؟","الفترة كتبدا ملي كيتنشرو كاع النقط فالملف.","وفين ندير هادشي؟","فـ«حسابي»، فقسم «الملف».","داخل كل وحدة غادي تشوف النقطة ديالك، وتما كاين الزر «طلب مراجعة».","وواش الوقت واسع؟","غير 48 ساعة لي موراها! خاص الواحد يكون منتبه بزاف.","واش نقدر نقولها للأستاذ(ة) فرسالة خاصة؟","عمرك. المراجعة ما كتطلبش فرسالة خاصة للأستاذ(ة).","إذن، شنو خاصني ندير؟","تعمر استمارة الطلب، وتعطي الأسباب ديالك بحجج مزيانين، وتوقعها.","من بعد، هاد الوثيقة كتتحط فالكامبوس.","وإلا درتها بسرعة وبلا ما نشرح والو؟","مراجعة بلا وثائق، ولا ما معللاش مزيان، ممكن تترفض.","مزيان، غادي نحضرها مزيان. وواش غادي يطولو؟","غادي تتعالج فأقرب وقت ممكن.","دابا نمشيو للتقييم النهائي. نبداو بالدورة الأولى.","وكيفاش كيتحسب النقطة؟","كل RA، يعني كل نتيجة تعلّم، غادي يكون عندها النقطة لي كتجيب فالامتحان.","من بعد كيتدار المعدل الفردي ديال كل RA مع نقطة التقييم المستمر.","وقداش كيوزن كل جزء؟","60 % هي نقطة الامتحان ديال الدورة الأولى.","و40 % هي نقطة الـPAC، يعني اختبارات التقييم المستمر.","وواش هاد 40 % كتحسب ديما؟","خاصك تنجح فالامتحان الشامل الحضوري، يعني تجيب 5، باش يتطبق وزن التقييم المستمر.","ولكن إلا جبت 4,6، واش متأكد بلي ما كينجحش؟ قريب لـ5!","لا. خاص تجيب 5 باش تنجح.","فهمت. خاصني نقرا مزيان وندير بلي نجاوب صح، بلا ما نخاطر.","ونقطة الوحدة؟","خاص كاع RA يكونو ناجحين باش تنجح فالوحدة.","النقطة النهائية كتتحسب بالمعدل المرجح ديال كل RA.","وواش كيتدار تقريب؟","النقطة النهائية ديال كل RA كتتقرّب من 0,5 فما فوق، بشرط يكون التقريب من الرسوب للرسوب ولا من النجاح للنجاح.","ما كيتقربش من الرسوب للنجاح.","وإلا ما حضرتش ولا ما نجحتش فكاع RA؟","غادي يكون عندك دورة ثانية باش تنجح فالتقييم المستمر ديال RA لي ناقصينك، ولا الامتحان.","دابا نمشيو للدورة الثانية. كتتحسب بنفس الطريقة: 60 % امتحان و40 % PAC.","واش خاصني نعاود نعمل الـPAC؟","غير إلا رسبتي فالتقييم المستمر، ولا ما دوزتيهش، ولا رسبتي فالـRA بسببو.","وإلا كان التقييم المستمر ناجح ولكن رسبت فالامتحان؟","التقييم المستمر كيتحفظ للدورة الثانية. كتعاود غير الامتحان.","والعكس؟ إلا نجحت فالامتحان ولكن رسبت فالمعدل مع التقييم المستمر؟","هنا نقطة الامتحان كتتحفظ. غير خاصك تعاود الـPAC ديال الدورة الثانية.","وإلا ما نجحتش حتى فالدورة الثانية؟","إلا ما نجحتيش فالمادة فحتى وحدة من الدورتين، خاصك تعاود التسجيل وتقرا المادة كاملة.","الأحسن ننجح من أول مرة!","نصيحة أخرى، على الرسائل للأستاذ(ة).","إلا طرا ليا شك، نكتب ليه غير هاكا؟","تفكر بلي فوقت الامتحانات الأساتذة كيعاونو فالامتحانات. علاش وقت الجواب كيكون أطول.","إذن، شنو ندير؟","الأحسن تحل الشكوك بكري، وتكون عندك صبر شوية.","وإلا كنت محتاج مساعدة أكثر؟","فالمشاكل ولا الشكوك مع المنصة، وأي سؤال ما عندوش علاقة بالبيداغوجيا، كاين خدمة دعم الطلبة.","وكيفاش نتواصل معاهم؟","بالتيليفون، فالرقم 911 33 28 28، من 9:00 حتى 14:00 ومن 15:30 حتى 19:00.","ولا بالإيميل، alumnos أروبا ilernaonline نقطة com.","زوين! دابا واش بصح واجد للامتحان ديالي.","بالتوفيق، بيبو! وبالتوفيق ليك نتا حتى هو."],"c":["","","","اليوم · الساعة · مكان تسجيلك","","وصل 20 دقيقة قبل","","حسابك ديال iLERNA ← الامتحانات","","التسجيلات الحالية والفايتة","","المدة: ساعة واحدة","","الوقت ما كيتزادش","","وثيقة رسمية فيها تصويرة","","الأحسن ورقية · ديما باينة","","عندك احتياج تربوي خاص؟ قولو للأستاذ(ة)","مخبّر قبل، ولكن أكّد ليه","شي حاجة أخرى؟ قولها","","","الامتحان الورقي","","2 ستيلوات زرق ولا كحل · ما كيتمسحوش","","واش هي دورتك؟ واش سميتك صحيحة؟","تأكد جوج مرات","","جزءان: الأسئلة + الورقة البرتقالية","","الورقة البرتقالية هي الجواب الرسمي","","تسلّم الوثيقتين معا","بلا تصوير · بلا فتح الكرافة","","غير الورقات ديال الأساتذة","","تبع التعليمات لي فوق","التعليم: X داخل المربع","","الإلغاء: عمر المربع كامل","","الاسترجاع: خط تحت المربع","إلغاء مرة أخرى: عمر حتى العلامة","","بلا تيبكس ولا مصحح","تأكد قبل التعليم · جواب واحد صحيح","","بلا جواب: لا زيادة لا نقصان","","الغلط: ناقص 25 % من جواب صحيح","","","الترتيب عمودي، بالعمود","العمود 1: الأجوبة من 1 حتى 20","كل رقم، أربع خيارات","","غير بعدد الأسئلة","فاش تسلّم: وقّع فالمربع","","الامتحان على الكمبيوتر","","الكمبيوترات كيوفرها المركز","","القاعات: كيعلموك بها فالمركز","","الأستاذ(ة) كيشرح المسار","","تقدر تجيب الفأرة ديالك","","","","الأسئلة كيتراجعو","","مكرر: تأكد لولا","مكرر: بلّغ وجاوب بنفس الجواب","","شي غلط؟ قولو","فهاد الوقت، كمّل الامتحان","","","الاحترام فالقاعة","","بلا ضجة ولا هضرة منين يبدا الامتحان","","برا القاعة: احترم الآخرين","بلا صوت عالي · بلا إشعارات","","","","","","","","","","","","","","","","","الآلة الحاسبة","","خليها فالطاولة من البداية","تأكد بلي كتخدم","طفّي الأصوات","","","الغش فكرة خايبة","","الغش: الامتحان كيتسحب وصفر","","يقدر يدوز باقي الامتحانات","","","","الأساتذة ما كيعطيوش الشهادات","","حسابي ← الامتحانات ← ⋮ (3 نقاط)","","شهادة التسجيل","شهادة الحضور","","","","ملي كاع النقط كيتنشرو","","حسابي ← الملف","الوحدة ← طلب مراجعة","","الأجل: غير 48 ساعة","","عمرها فرسالة خاصة","","الاستمارة: أسباب معللة وموقعة","حطها فالكامبوس","","بلا وثائق ولا ما معللاش: مرفوضة","","","الدورة الأولى","","كل RA عندو نقطة الامتحان","معدل فردي لكل RA مع التقييم المستمر","","الامتحان 60 %","PAC 40 %","","نجاح الامتحان (5) باش يتطبق التقييم المستمر","","4,6 ما كينجحش · الحد الأدنى 5","","","كاع RA ناجحين","المعدل المرجح لكل RA","","التقريب من 0,5","عمرو من الرسوب للنجاح","","الدورة الثانية","الدورة الثانية · 60 % / 40 %","","PAC غير إلا رسبتي فالتقييم المستمر","","التقييم المستمر محفوظ · كتعاود غير الامتحان","","الامتحان محفوظ · كتعاود غير الـPAC","","بلا نجاح فحتى دورة: إعادة التسجيل","","","","الأساتذة مشغولين بالامتحانات","","سقسي بكري · صبر","","دعم الطلبة","","📞 911 33 28 28","✉ alumnos@ilernaonline.com","",""],"b":["قبل الامتحان","الامتحان الورقي","الامتحان على الكمبيوتر","شكوك أثناء الامتحان","قواعد الاحترام","الأجهزة الإلكترونية","استعمال الآلة الحاسبة","ما تغشّش","بعد الامتحان","مراجعة الامتحان","التقييم · الدورة الأولى","التقييم · الدورة الثانية","الرسائل للأستاذ(ة)","إلا كنت محتاج مساعدة أكثر"]},"pt":{"ui":{"kick":"LIÇÃO iLERNA","title":"Exames presenciais","start":"▶ TOCA PARA COMEÇAR","blocks":"☰ Blocos","blk":"BLOCO","lang":"Idioma","d":["Telemóvel","Smartwatch","Auscultadores","Óculos inteligentes"],"sheet":"FOLHA DE RESPOSTAS · PERGUNTA 1","e1":"O teu centro de Formação Profissional oficial","e2":"Transforma o teu futuro!","again":"↻ Toca para repetir"},"t":["Bolo, tenho um exame presencial da iLERNA e estou muito nervoso!","Calma, Pipo. Com um pouco de preparação vai correr muito bem. Vou dar-te alguns conselhos.","Está bem... por onde começo?","Primeiro: tens de comparecer no dia, à hora e no local da tua inscrição.","E com quanto tempo de antecedência chego?","Chega com 20 minutos de antecedência. Assim começas com calma.","E onde vejo quando e onde é o meu exame? Esqueci-me...","Podes consultar a informação do teu exame na tua conta iLERNA, na secção «Exames».","E o que se vê lá?","Aparecem as tuas inscrições, tanto as atuais como as passadas.","E quanto dura o exame?","O exame dura uma hora. E os horários dos exames são fixos.","E se chegar uns minutos atrasado?","Poderás entrar para fazer o exame, mas o tempo não é prolongado. Por isso, é melhor chegar cedo.","Há alguma coisa imprescindível que tenha de levar?","Sim: um documento de identificação oficial com fotografia. É imprescindível.","E como o levo?","De preferência em formato físico, e tem de estar visível em todos os momentos.","Uma coisa: tenho aprovada uma Necessidade Educativa Especial. O que faço?","Se tens pedida e concedida alguma Necessidade Educativa Especial, diz isso ao docente com discrição.","Já terá sido notificado antecipadamente, mas é melhor confirmar.","E se houver qualquer outra questão que devamos saber para te ajudar, conta-lhe. Os docentes estão lá para que tenhas a melhor experiência num evento tão importante.","Já estou mais tranquilo! Vou apontar tudo.","Ótimo. Agora vou contar-te como será o exame. Há dois tipos: em papel e no computador.","Comecemos pelo exame em papel.","E o que tenho de levar?","Pelo menos duas canetas de cor azul ou preta, e que não se possam apagar.","Está bem. E quando me entregarem o exame?","Confirma se o exame entregue corresponde à tua convocatória e se o teu nome aparece corretamente.","E depois de confirmado, volta a confirmar!","E como é o exame por dentro?","Tem duas partes: o enunciado, que inclui as folhas de rascunho, e a folha laranja de respostas.","E a folha laranja é importante?","Muitíssimo: é a resposta oficial ao exame. Só se corrigem as respostas marcadas nela.","E no fim?","Ambos os documentos são entregues no final do exame.","Não é permitido tirar fotografias nem desagrafar as folhas.","Posso usar folhas minhas para o rascunho?","Não. Não serão admitidas folhas além das entregues pelos docentes no exame.","E para preencher a folha, o que faço?","Para ser válida, tem de ser preenchida seguindo as instruções que aparecem na parte superior.","Para marcar uma resposta, fazes um X dentro do quadrado. Repara: a casa é um quadrado com os cantos marcados, e o X une as suas diagonais.","E se me enganar?","Para a anular, preenches o quadrado por completo.","E se depois a quiser recuperar?","Fazes uma linha horizontal por baixo do quadrado, na marca prevista.","E se quiseres voltar a anulá-la, preenches até essa marca.","Posso usar corretor para emendar?","Não, não se usa corretor nem outros produtos de correção.","Por isso o meu conselho: antes de marcar, verifica. Só uma resposta é verdadeira.","E o que acontece se não responder a uma pergunta?","Nada: não soma nem subtrai.","E se responder e errar?","Se errares uma pergunta, é descontado 25 % do valor de uma resposta correta.","Uf, são muitas regras...","Calma: em todo o caso, os docentes vão explicá-lo antes de o exame começar.","Mas atenção à ordem das perguntas: é vertical, por coluna.","A primeira coluna são as respostas de 1 a 20.","Cada número tem quatro opções para marcar.","Tenho de preencher as 100 casas?","Não. Só marcas tantas respostas quantas as perguntas, mesmo que a folha tenha até 100 casas.","Muito importante: ao entregar o exame, assina no quadrado previsto, voltando a confirmar que os teus dados estão corretos.","Anotado! Vou rever a folha antes de entregar.","Agora, o exame no computador. Realiza-se nos Centros Oficiais da iLERNA.","Tenho de levar o meu próprio computador?","Não: os computadores são fornecidos pelo centro, na sala correspondente.","E como sei em que sala fico?","A distribuição das salas ser-te-á comunicada no centro.","E como funciona o exame?","Mesmo antes de começar, o docente explicará o processo.","Posso levar algo meu para estar mais confortável?","Sim: podes levar o teu próprio rato, para maior conforto.","Perfeito! Agora sei como são os dois tipos de exame.","Uma última coisa sobre o exame: o que fazer se tiveres uma dúvida sobre uma pergunta.","E se tiver uma dúvida sobre uma pergunta?","As perguntas são verificadas e revistas. Se mesmo assim detetares algum erro, diz ao docente da sala.","E se vir uma pergunta repetida?","Primeiro verifica se é mesmo assim: às vezes há pequenas alterações nas respostas ou no enunciado, difíceis de notar à primeira vista.","Se estiver repetida, comunica e responde o mesmo nas duas. Uma será anulada.","E se achar que há um erro?","Comenta: os docentes comunicarão ao responsável pelo exame e tentarão dar-te uma resposta.","E entretanto, continua com o exame.","Percebido! Sem pânico.","Antes de terminar com os exames, umas normas de respeito, que valem para os dois tipos.","Comecemos pela sala: lá dentro não se pode comer.","E depois de o exame começar?","Depois de iniciado o exame, não se pode fazer barulho nem falar.","E fora da sala?","Fora da sala, continuamos a respeitar os outros estudantes, sobretudo quem estiver a estudar.","Evita falar alto e outros ruídos, como as notificações do telemóvel.","Silêncio e respeito! Percebido.","E agora, algo que convém ter bem claro: os dispositivos eletrónicos.","No exame não são permitidos dispositivos eletrónicos.","Quais são? Eu ando sempre com o telemóvel...","O primeiro é precisamente esse: o telemóvel.","E o relógio? Só dá as horas...","Um smartwatch não é só um relógio: pode receber mensagens e guardar informação. Por isso também não é permitido.","E se só ouvir música para relaxar?","Também não: os auscultadores ficam de fora.","Então, e os meus óculos com câmara e altifalantes?","Os óculos inteligentes também não. Podem ter câmara, microfone ou ligação mesmo que pareçam óculos normais. Os de sempre, sem tecnologia, não são problema.","Vamos ver se percebi: telemóvel, smartwatch, auscultadores e óculos inteligentes. Nenhum no exame.","Isso mesmo. Tudo o resto, guardado longe da mesa.","E se precisar de aparelho auditivo ou outro dispositivo de apoio?","Comunica-o ao docente da sala para evitar suspeitas.","Assim não haverá surpresas no dia do exame!","A propósito de dispositivos: a calculadora.","Posso levá-la?","Se precisares dela e for permitida no teu exame, deixa-a logo desde o início em cima da mesa.","Confirma que funciona.","E desativa os sons previamente.","Assim não incomodo ninguém!","E há outra coisa importante: a tentação de copiar.","Copiar no exame é uma má ideia. Melhor evitar a tentação.","E o que acontece se alguém tentar?","Se alguém for apanhado a copiar, é-lhe retirado o exame e fica com zero.","Ui! E já não pode fazer mais nenhum exame?","Sim, poderá fazer os restantes exames. Mas esse zero já ninguém lho tira.","Percebido. Vou levá-lo bem estudado.","Depois de terminado, talvez precises de um comprovativo.","Peço-o aos docentes?","Não, os docentes não os dão. Descarregam-se em «A minha conta».","E onde exatamente?","Na secção «Exames», clicas nos três pontinhos e aparecem as opções.","E que opções há?","O comprovativo de inscrição, para provar que tens um exame.","E depois do dia do exame, uma vez realizado, também podes descarregar o comprovativo de presença.","Que prático! Tudo a partir da conta.","E se não concordares com a tua nota? Podes pedir a revisão do exame.","E quando posso pedi-la?","O período abre depois de publicadas todas as notas no processo.","E onde o faço?","Em «A minha conta», na secção «Processo».","Dentro de cada módulo vês a tua nota, e é aí que está o botão «Pedir revisão».","E há muito prazo?","Só as 48 horas seguintes! É preciso estar muito atento.","Posso dizê-lo ao docente por mensagem privada?","Nunca. A revisão não se pede por mensagem privada ao docente.","Então, o que tenho de fazer?","Preencher o formulário de pedido, argumentando corretamente os motivos, e assiná-lo.","Depois, esse documento carrega-se no campus.","E se o fizer à pressa e sem explicar nada?","Uma revisão sem documentação, ou mal argumentada, poderá ser indeferida.","Está bem, vou prepará-la bem. E vão demorar muito?","Será atendida no menor prazo possível.","Passemos à avaliação final. Comecemos pela primeira convocatória.","Como se calcula a nota?","Cada RA, ou seja, cada resultado de aprendizagem, terá a nota que obtiveres no exame.","Depois faz-se a média individual de cada RA com a nota da avaliação contínua.","E quanto pesa cada parte?","60 % é a nota do exame da primeira convocatória.","E 40 % é a nota das PAC, as provas de avaliação contínua.","E esses 40 % contam sempre?","Tens de passar no exame global presencial, ou seja, obter um 5, para que se aplique a ponderação da AC.","Mas se tirar 4,6, tens a certeza de que não passa? É quase um 5!","Não. É preciso obter 5 para passar.","Percebido. Vou ter de estudar bem e garantir que respondo corretamente, sem arriscar.","E a nota do módulo?","Todos os RA têm de estar aprovados para poder passar no módulo.","A nota final calcula-se pela média ponderada de cada RA.","E arredonda-se?","A nota final de cada RA arredonda-se a partir de 0,5, desde que seja de reprovado para reprovado ou de aprovado para aprovado.","Não se arredonda de reprovado para aprovado.","E se não me apresentar ou não passar em todos os RA?","Terás uma segunda convocatória para superar a AC dos RA que te faltem, ou o exame.","Passemos à segunda convocatória. Calcula-se da mesma forma: 60 % exame e 40 % PAC.","Tenho de refazer as PAC?","Só as terás de fazer se reprovaste na AC, não a fizeste, ou reprovaste no RA por esse motivo.","E se a AC estava aprovada mas reprovei no exame?","A AC fica guardada para a segunda convocatória. Só repetes o exame.","E ao contrário? Se passar no exame mas reprovar na média com a AC?","Então guarda-se a nota do exame. Só terias de voltar a fazer a PAC da segunda convocatória.","E se também não passar na segunda?","Se não superares a disciplina em nenhuma das duas convocatórias, terás de te voltar a matricular e frequentar a disciplina completa.","Melhor passar à primeira!","Outro conselho, sobre as mensagens ao docente.","Se tiver uma dúvida, escrevo-lhe sem mais?","Lembra-te de que em época de exames os docentes estão a ajudar nos exames. Por isso os tempos de resposta são mais longos.","Então, o que faço?","Melhor resolver as dúvidas com antecedência, e ter um pouco mais de paciência.","E se precisar de mais ajuda?","Para problemas ou dúvidas com a plataforma, e qualquer dúvida que não seja de pedagogia, existe o Apoio ao Estudante.","Como os contacto?","Por telefone, para o 911 33 28 28, das 9:00 às 14:00 e das 15:30 às 19:00.","Ou por e-mail, para alumnos arroba ilernaonline ponto com.","Ótimo! Agora sim estou mesmo pronto para o meu exame.","Boa sorte, Pipo! E boa sorte para ti também."],"c":["","","","Dia · hora · local da tua inscrição","","Chega 20 minutos antes","","A tua conta iLERNA → Exames","","Inscrições atuais e passadas","","Duração: 1 hora","","O tempo não é prolongado","","Documento oficial com fotografia","","De preferência físico · sempre visível","","Tens uma NEE concedida? Diz ao docente","Já notificado, mas confirma","Algo mais que devamos saber? Diz","","","Exame em papel","","2 canetas azul ou preta · não apagáveis","","É a tua convocatória? O teu nome?","Confirma duas vezes","","2 partes: enunciado + folha laranja","","A folha laranja é a resposta oficial","","Entregam-se ambos os documentos","Sem fotografias · sem desagrafar","","Só as folhas dos docentes","","Segue as instruções da parte superior","Marcar: um X dentro do quadrado","","Anular: preencher todo o quadrado","","Recuperar: linha sob o quadrado","Anular de novo: preencher até à marca","","Sem corretor","Verifica antes de marcar · só 1 verdadeira","","Sem responder: nem soma nem subtrai","","Erro: menos 25 % de uma certa","","","Ordem vertical, por coluna","1.ª coluna: respostas de 1 a 20","Cada número, quatro opções","","Só tantas respostas quantas perguntas","Ao entregar: assina no quadrado","","Exame no computador","","Computadores fornecidos pelo centro","","Salas: comunicadas no centro","","O docente explica o processo","","Podes levar o teu próprio rato","","","","As perguntas são revistas","","Repetida: verifica primeiro","Repetida: comunica e responde igual","","Um erro? Comenta","Entretanto, continua o exame","","","Respeito na sala","","Sem barulho nem conversa depois do início","","Fora da sala: respeito pelos outros","Sem falar alto · sem notificações","","","","","","","","","","","","","","","","","Calculadora","","Deixa-a na mesa desde o início","Confirma que funciona","Desativa os sons","","","Copiar é uma má ideia","","Copiar: exame retirado e um 0","","Pode fazer os restantes exames","","","","Os docentes não dão comprovativos","","A minha conta → Exames → ⋮ (3 pontos)","","Comprovativo de inscrição","Comprovativo de presença","","","","Quando todas as notas estiverem publicadas","","A minha conta → Processo","Módulo → Pedir revisão","","Prazo: só 48 horas","","Nunca por mensagem privada","","Formulário: motivos argumentados e assinado","Carrega-o no campus","","Sem documentação ou mal argumentada: indeferida","","","1.ª convocatória","","Cada RA tem a sua nota de exame","Média individual por RA com a AC","","Exame 60 %","PAC 40 %","","Exame aprovado (5) para aplicar a AC","","Com 4,6 não se passa · mínimo 5","","","Todos os RA aprovados","Média ponderada de cada RA","","Arredondamento a partir de 0,5","Nunca de reprovado a aprovado","","2.ª convocatória","2.ª convocatória · 60 % / 40 %","","PAC só se reprovaste na AC","","AC guardada · só repetes o exame","","Exame guardado · só refazes a PAC","","Sem aprovação em nenhuma: nova matrícula","","","","Docentes a ajudar nos exames","","Pergunta com antecedência · paciência","","Apoio ao Estudante","","📞 911 33 28 28","✉ alumnos@ilernaonline.com","",""],"b":["Antes do exame","Exame em papel","Exame no computador","Dúvidas durante o exame","Normas de respeito","Dispositivos eletrónicos","Uso da calculadora","Não copies","Depois do exame","Revisão do exame","Avaliação · 1.ª convocatória","Avaliação · 2.ª convocatória","Mensagens ao docente","Se precisar de mais ajuda"]}};
+</script>
+<script>
+{
+const S = 64;
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---------- Guion: w = quién habla (0 Pipo / 1 Bolo), g = gesto del que habla, l = gesto del que escucha ----------
+const NAMES = ['Pipo', 'Bolo'], COLORS = ['#49B9CE', '#b5a9d6'];   // cian y violeta de iLERNA
+const SCRIPT = [
+  // ——— Bloque 1: antes del examen ———
+  {w:0, g:'Nervios',  l:'Escuchar', blk:'Antes del examen', em:[0,'!'], t:'¡Bolo, tengo un examen presencial de iLERNA y estoy muy nervioso!'},
+  {w:1, g:'Ánimo',    l:'Respirar', t:'Tranquilo, Pipo. Con un poco de preparación irá genial. Te voy a dar unos consejos.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'Vale... ¿por dónde empiezo?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Día · hora · lugar de tu inscripción', t:'Lo primero: tienes que acudir el día, a la hora y en el lugar de tu inscripción.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Y con cuánto tiempo llego?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Llega 20 minutos antes', t:'Llega con 20 minutos de antelación. Así empiezas con calma.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y dónde miro cuándo y dónde es mi examen? Se me ha olvidado...'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Tu cuenta de iLERNA → Exámenes', t:'Puedes consultar la información de tu examen en tu cuenta de iLERNA, en el apartado «Exámenes».'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y qué se ve ahí?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Inscripciones actuales y pasadas', t:'Ahí aparecen tus inscripciones, tanto las actuales como las pasadas.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y cuánto dura el examen?'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'Duración: 1 hora', t:'El examen dura una hora. Y las horas de los exámenes son fijas.'},
+  {w:0, g:'Asombro',  l:'Escuchar', em:[0,'!'], t:'¿Y si llego tarde unos minutos?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'El tiempo no se amplía', t:'Podrás entrar a hacer el examen, pero el tiempo no se amplía. Por eso, mejor llegar pronto.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Hay algo imprescindible que tenga que llevar?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Documento oficial con fotografía', t:'Sí: un documento identificativo oficial con fotografía. Es imprescindible.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y cómo lo llevo?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Mejor en formato físico · siempre visible', t:'Preferiblemente en formato físico, y tiene que estar visible en todo momento.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'Una cosa: tengo concedida una Necesidad Educativa Especial. ¿Qué hago?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'¿Tienes una NEE concedida? Díselo al docente', t:'Si tienes pedida y concedida alguna Necesidad Educativa Especial, díselo al docente con discreción.'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Estará notificado, pero mejor confirmarlo', t:'Estará notificado previamente, pero es mejor confirmarlo.'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'¿Algo más que debamos saber? Díselo', t:'Y si hay cualquier otra cuestión que deba saber para ayudarte, cuéntaselo. Los docentes están para que tengas la mejor experiencia en un evento tan importante.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', em:[0,'!'], t:'¡Ya estoy más tranquilo! Me lo apunto todo.'},
+  {w:1, g:'Explicar', l:'Asentir',  t:'Genial. Ahora te cuento cómo será el examen. Hay dos tipos: a papel y a ordenador.'},
+  // ——— Bloque: examen en papel ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Examen en papel', card:'Examen en papel', t:'Empecemos por el examen en papel.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Y qué tengo que llevar?'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'2 bolígrafos azul o negro · no borrables', t:'Al menos dos bolígrafos de color azul o negro, y que no puedan borrarse.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'Vale. ¿Y cuando me den el examen?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'¿Es tu convocatoria? ¿Tu nombre?', t:'Comprueba que el examen entregado corresponde a la convocatoria y que tu nombre aparece correctamente.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Compruébalo dos veces', em:[1,'!'], t:'Y una vez comprobado, ¡vuélvelo a comprobar!'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Cómo es el examen por dentro?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'2 partes: enunciado + plantilla naranja', t:'Consta de dos partes: el enunciado, que incluye las hojas borrador, y la plantilla naranja de respuestas.'},
+  {w:0, g:'Asombro',  l:'Escuchar', t:'¿Y la plantilla naranja es importante?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'La plantilla naranja es la respuesta oficial', em:[1,'!'], t:'Muchísimo: es la respuesta oficial al examen. Únicamente se corrigen las respuestas marcadas en ella.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y al terminar?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Se entregan ambos documentos', t:'Ambos documentos se entregan al finalizar el examen.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Sin fotografías · sin desgrapar', t:'No se pueden tomar fotografías ni desgrapar las hojas.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Puedo usar mis propias hojas para el borrador?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Solo las hojas de los docentes', t:'No. No se admitirán hojas fuera de las entregadas por los docentes en el examen.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'Y para rellenar la plantilla, ¿qué hago?'},
+  {w:1, g:'Explicar', l:'Asentir',  sh:0, card:'Sigue las instrucciones de la parte superior', t:'Para ser válida, debe estar cumplimentada siguiendo las instrucciones que aparecen en su parte superior.'},
+  {w:1, g:'Señalar',  l:'Asentir',  sh:1, card:'Marcar: una X dentro del recuadro', t:'Para marcar una respuesta, haces una X dentro del recuadro. Fíjate: la casilla es un cuadrado con las esquinas marcadas, y la X une sus diagonales.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y si me equivoco?'},
+  {w:1, g:'Explicar', l:'Asentir',  sh:2, card:'Anular: rellenar todo el recuadro', t:'Para anularla, rellenas el recuadro completo.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y si luego quiero recuperarla?'},
+  {w:1, g:'Señalar',  l:'Asentir',  sh:3, card:'Recuperar: línea bajo el recuadro', t:'Haces una línea horizontal debajo del recuadro, en la marca habilitada.'},
+  {w:1, g:'Explicar', l:'Asentir',  sh:4, card:'Anular otra vez: rellenar hasta la marca', t:'Y si de nuevo quieres anularla, la rellenas hasta esa marca.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], sh:-1, t:'¿Puedo usar típex para corregir?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Sin típex ni correctores', t:'No, no se usa típex ni otros correctores.'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'Verifica antes de marcar · solo 1 verdadera', t:'Así que mi consejo: antes de marcar, verifica. Solo una respuesta es verdadera.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Y qué pasa si no contesto una pregunta?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Sin contestar: ni suma ni resta', t:'Nada: no suma ni resta.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y si contesto y fallo?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Fallo: resta el 25 % de un acierto', t:'Si fallas una pregunta, se descuenta un 25 % del valor de una respuesta correcta.'},
+  {w:0, g:'Nervios',  l:'Escuchar', t:'Uf, son muchas normas...'},
+  {w:1, g:'Ánimo',    l:'Respirar', t:'Tranquilo: en cualquier caso, los docentes lo explicarán antes de iniciar el examen.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Orden vertical, por columna', t:'Eso sí, atención al orden de las preguntas: es vertical, por columna.'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'1.ª columna: respuestas 1 a 20', t:'La primera columna son las respuestas del 1 al 20.'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Cada número, cuatro opciones', t:'Cada apartado tiene su número y cuatro opciones a marcar.'},
+  {w:0, g:'Asombro',  l:'Escuchar', em:[0,'?'], t:'¿Tengo que rellenar las 100 casillas?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Solo tantas respuestas como preguntas', t:'No. Solo marcas tantas respuestas como preguntas haya, aunque la plantilla tenga hasta 100 casillas.'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Al entregar: firma en el recuadro', em:[1,'!'], t:'Muy importante: al entregar el examen, firma en el recuadro habilitado, volviendo a comprobar que tus datos son correctos.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', em:[0,'!'], t:'¡Anotado! Voy a repasar la plantilla antes de entregar.'},
+  // ——— Bloque: examen en ordenador ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Examen en ordenador', card:'Examen en ordenador', t:'Ahora, el examen en ordenador. Se lleva a cabo en los Centros Oficiales de iLERNA.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Tengo que llevar mi propio ordenador?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Ordenadores facilitados por el centro', t:'No: los ordenadores los facilita el centro, en el aula correspondiente.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y cómo sé en qué aula me toca?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Aulas: te lo notifican en el centro', t:'La distribución de las aulas te la notificarán en el centro.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y cómo funciona el examen?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'El docente explica el proceso', t:'Justo antes de empezar, el docente explicará el proceso para realizarlo.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Puedo llevar algo mío para estar más cómodo?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Puedes llevar tu propio ratón', t:'Sí: es posible llevar tu propio ratón, para mayor comodidad.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', em:[0,'!'], t:'¡Perfecto! Ya sé cómo son los dos tipos de examen.'},
+  {w:1, g:'Explicar', l:'Asentir',  t:'Una última cosa sobre el examen: qué hacer si tienes una duda sobre una pregunta.'},
+  // ——— Bloque: dudas durante el examen ———
+  {w:0, g:'Duda',     l:'Escuchar', blk:'Dudas durante el examen', em:[0,'?'], t:'¿Y si tengo una duda sobre una pregunta?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Las preguntas se revisan', t:'Las preguntas se verifican y revisan. Si aun así detectas algún error, díselo al docente del aula.'},
+  {w:0, g:'Asombro',  l:'Escuchar', t:'¿Y si veo una pregunta repetida?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Repetida: primero verifícalo', t:'Primero verifica que es así: a veces hay pequeños cambios en las respuestas o en el enunciado, difíciles de apreciar de primeras.'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Repetida: notifícalo y responde igual', t:'Si está repetida, notifícalo y responde lo mismo en ambas. Una se anulará.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y si creo que hay un error?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'¿Un error? Coméntalo', t:'Coméntalo: los docentes lo notificarán al responsable del examen e intentarán darte una respuesta.'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'Mientras tanto, sigue con el examen', t:'Y mientras tanto, sigue con el examen.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', em:[0,'!'], t:'¡Entendido! Sin pánico.'},
+  {w:1, g:'Explicar', l:'Asentir',  t:'Antes de acabar con los exámenes, unas normas de respeto, que valen para los dos tipos.'},
+  // ——— Bloque: normas de respeto ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Normas de respeto', card:'Respeto en el aula', t:'Empecemos por el aula: allí no se puede comer.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Y una vez que empieza el examen?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Sin ruido ni hablar al iniciar el examen', t:'Después de iniciar el examen, no se puede hacer ruido ni hablar.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y fuera del aula?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Fuera del aula: respeto a los demás', t:'Fuera del aula, seguimos respetando a los demás estudiantes, sobre todo a quienes estén estudiando.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Sin hablar alto · sin notificaciones', t:'Evita hablar alto y otros ruidos, como las notificaciones del móvil.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', t:'¡Silencio y respeto! Entendido.'},
+  {w:1, g:'Explicar', l:'Asentir',  t:'Y ahora, algo que también conviene tener claro: los dispositivos electrónicos.'},
+  // ——— Bloque 2: dispositivos electrónicos ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Dispositivos electrónicos', em:[1,'!'], t:'En el examen no están permitidos los dispositivos electrónicos.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Cuáles son? Yo siempre llevo el móvil encima...'},
+  {w:1, g:'Señalar',  l:'Asentir',  it:[0], t:'El primero es justo ese: el teléfono móvil.'},
+  {w:0, g:'Asombro',  l:'Escuchar', it:[1], em:[0,'!'], t:'¿Y el reloj? Si solo da la hora...'},
+  {w:1, g:'Explicar', l:'Asentir',  it:[1], t:'Un smartwatch no es solo un reloj: puede recibir mensajes y guardar información. Por eso tampoco se permite.'},
+  {w:0, g:'Pensar',   l:'Escuchar', it:[2], t:'¿Y si solo escucho música para relajarme?'},
+  {w:1, g:'Señalar',  l:'Asentir',  it:[2], t:'Tampoco: los auriculares quedan fuera.'},
+  {w:0, g:'Asombro',  l:'Escuchar', it:[3], em:[0,'?'], t:'Entonces, ¿y mis gafas con cámara y altavoces?'},
+  {w:1, g:'Explicar', l:'Asentir',  it:[3], t:'Las gafas inteligentes tampoco. Pueden llevar cámara, micrófono o conexión aunque parezcan unas gafas normales. Las de siempre, sin tecnología, no son un problema.'},
+  {w:0, g:'Contar',   l:'Escuchar', it:[0,1,2,3], t:'A ver si lo tengo: móvil, smartwatch, auriculares y gafas inteligentes. Ninguno en el examen.'},
+  {w:1, g:'Explicar', l:'Asentir',  t:'Eso es. Todo lo demás, guardado fuera de la mesa.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Y si necesito audífonos u otro dispositivo de ayuda?'},
+  {w:1, g:'Señalar',  l:'Asentir',  t:'Notifícaselo al docente del aula para evitar suspicacias.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', em:[0,'!'], t:'¡Así no habrá sorpresas el día del examen!'},
+  // ——— Bloque: calculadora ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Uso de calculadora', card:'Calculadora', t:'Hablando de dispositivos: la calculadora.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Puedo llevarla?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Déjala en la mesa desde el inicio', t:'Si la necesitas y está permitida en tu examen, déjala ya desde el inicio en la mesa.'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Comprueba que funciona', t:'Comprueba que funciona.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Desactiva los sonidos', t:'Y desactiva los sonidos previamente.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', t:'¡Así no molesto a nadie!'},
+  {w:1, g:'Explicar', l:'Asentir',  t:'Y hay otra cosa importante: la tentación de copiar.'},
+  // ——— Bloque 3: copiar ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'No copies', em:[1,'!'], card:'Copiar es mala idea', t:'Copiar en el examen es mala idea. Mejor evitar la tentación.'},
+  {w:0, g:'Asombro',  l:'Escuchar', em:[0,'?'], t:'¿Y qué pasa si alguien lo intenta?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Copiando: examen retirado y un 0', t:'Si se localiza a alguien copiando, se le retira el examen y tendrá un cero.'},
+  {w:0, g:'Nervios',  l:'Escuchar', em:[0,'!'], t:'¡Uf! ¿Y ya no puede presentarse a nada más?'},
+  {w:1, g:'Ánimo',    l:'Respirar', card:'Sí puede presentarse al resto', t:'Sí, podrá presentarse al resto de exámenes. Pero ese cero ya no te lo quita nadie.'},
+  {w:0, g:'Asentir',  l:'Escuchar', t:'Entendido. Yo voy a llevarlo bien estudiado.'},
+  // ——— Bloque 4: después del examen ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Después del examen', t:'Una vez terminado, quizá necesites un justificante.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Se lo pido a los docentes?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Los docentes no dan justificantes', t:'No, los docentes no los dan. Se descargan desde «Mi cuenta».'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y dónde exactamente?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Mi cuenta → Exámenes → ⋮ (3 puntitos)', t:'En el apartado «Exámenes», pinchas en los tres puntitos y ahí aparecen las opciones.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y qué opciones hay?'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'Justificante de inscripción', t:'El justificante de inscripción, para demostrar que tienes un examen.'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'Justificante de asistencia', t:'Y después de la jornada, una vez realizado el examen, también puedes descargar el justificante de asistencia.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', em:[0,'!'], t:'¡Qué práctico! Todo desde la cuenta.'},
+  // ——— Bloque: revisión de examen ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Revisión de examen', t:'¿Y si no estás de acuerdo con tu nota? Puedes pedir la revisión del examen.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Y cuándo puedo pedirla?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Cuando estén todas las notas publicadas', t:'El periodo se habilita una vez publicadas todas las notas en el expediente.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y dónde lo hago?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Mi cuenta → Expediente', t:'En «Mi cuenta», en el apartado «Expediente».'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Módulo → Solicitar revisión', t:'Dentro de cada módulo verás tu nota, y ahí está el botón «Solicitar revisión».'},
+  {w:0, g:'Asombro',  l:'Escuchar', em:[0,'!'], t:'¿Y hay mucho plazo?'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'Plazo: solo 48 horas', em:[1,'!'], t:'¡Solo 48 horas siguientes! Hay que estar muy atento.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Se lo puedo decir al docente por mensaje privado?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Nunca por mensajería privada', t:'Nunca. La revisión no se pide por mensajería privada al docente.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'Entonces, ¿qué tengo que hacer?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Plantilla: motivos argumentados y firmada', t:'Rellenar la plantilla de solicitud, argumentando correctamente los motivos, y firmarla.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Súbela al campus', t:'Después, ese documento se sube al campus.'},
+  {w:0, g:'Nervios',  l:'Escuchar', t:'¿Y si lo hago deprisa y sin explicar nada?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Sin documentación o mal argumentada: desestimada', t:'Una revisión sin documentación, o mal argumentada, podrá ser desestimada.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', t:'Vale, la preparo bien. ¿Y tardarán mucho?'},
+  {w:1, g:'Asentir',  l:'Asentir',  t:'Se atenderá en el menor plazo posible.'},
+  // ——— Bloque: evaluación, 1.ª convocatoria ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Evaluación · 1.ª convocatoria', card:'1.ª convocatoria', t:'Vamos con la evaluación final. Empecemos por la primera convocatoria.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Cómo se calcula la nota?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Cada RA tiene su nota de examen', t:'Cada RA, es decir, cada resultado de aprendizaje, tendrá la nota que obtengas en el examen.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Media individual por RA con la EC', t:'Después se hace la media individual de cada RA con la nota de la evaluación continua.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y cuánto pesa cada parte?'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'Examen 60 %', t:'El 60 % es la nota del examen de primera convocatoria.'},
+  {w:1, g:'Contar',   l:'Asentir',  card:'PAC 40 %', t:'Y el 40 % es la nota de las PAC, las pruebas de evaluación continua.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y cuenta siempre ese 40 %?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Examen aprobado (5) para aplicar la EC', t:'Debes aprobar el examen global presencial, es decir, sacar un 5, para que se aplique la ponderación de la EC.'},
+  {w:0, g:'Asombro',  l:'Escuchar', em:[0,'?'], t:'Pero si saco un 4,6, ¿seguro que no aprueba? ¡Casi es un 5!'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Con un 4,6 no se aprueba · mínimo 5', em:[1,'!'], t:'No. Hay que sacar un 5 para aprobar.'},
+  {w:0, g:'Enfado',   l:'Escuchar', em:[0,'!!'], t:'Entendido. Tendré que estudiar bien y asegurarme de responder correctamente, sin arriesgar.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y la nota del módulo?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Todos los RA aprobados', t:'Todos los RA deben estar aprobados para poder aprobar el módulo.'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Media ponderada de cada RA', t:'La nota final se calcula por media ponderada de cada RA.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y se redondea?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Redondeo desde 0,5', t:'La nota final de cada RA se redondea a partir del 0,5, siempre que sea de suspenso a suspenso o de aprobado a aprobado.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Nunca de suspenso a aprobado', t:'No se redondea de suspenso a aprobado.'},
+  {w:0, g:'Nervios',  l:'Escuchar', t:'¿Y si no me presento o no apruebo todos los RA?'},
+  {w:1, g:'Ánimo',    l:'Respirar', card:'2.ª convocatoria', t:'Dispondrás de una segunda convocatoria para superar la EC de los RA que te falten, o el examen.'},
+  // ——— Bloque: evaluación, 2.ª convocatoria ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Evaluación · 2.ª convocatoria', card:'2.ª convocatoria · 60 % / 40 %', t:'Pasemos a la segunda convocatoria. Se calcula igual: 60 % examen y 40 % PAC.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Tengo que hacer las PAC otra vez?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'PAC solo si suspendiste la EC', t:'Solo deberás hacerlas si suspendiste la EC, no la realizaste, o suspendiste el RA por ese motivo.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'¿Y si la EC estaba aprobada pero suspendí el examen?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'EC guardada · solo repites el examen', t:'Se guarda la EC para la segunda convocatoria. Solo repites el examen.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'¿Y al revés? ¿Si apruebo el examen pero suspendo por la media con la EC?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Examen guardado · solo repites la PAC', t:'Entonces se guarda la nota del examen. Solo habría que volver a hacer la PAC de segunda convocatoria.'},
+  {w:0, g:'Nervios',  l:'Escuchar', t:'¿Y si tampoco supero la segunda?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Sin aprobar en ninguna: rematrícula', em:[1,'!'], t:'En caso de no superar la asignatura en ninguna de las dos convocatorias, deberás rematricularte y cursar la asignatura completa.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', em:[0,'!'], t:'¡Mejor aprobar a la primera!'},
+  // ——— Bloque 5: mensajes al profesor ———
+  {w:1, g:'Explicar', l:'Asentir',  blk:'Mensajes al docente', t:'Otro consejo, sobre los mensajes al docente.'},
+  {w:0, g:'Duda',     l:'Escuchar', t:'Si me surge una duda, ¿le escribo sin más?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Docentes ayudando en los exámenes', t:'Recuerda que en época de exámenes los docentes están ayudando en ellos. Por eso los tiempos de respuesta son más amplios.'},
+  {w:0, g:'Pensar',   l:'Escuchar', t:'Entonces, ¿qué hago?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'Pregunta con antelación · paciencia', t:'Mejor resolver las dudas con antelación, y tener un poco más de paciencia.'},
+  // ——— Bloque 6: más ayuda ———
+  {w:0, g:'Duda',     l:'Escuchar', blk:'Si necesito más ayuda', em:[0,'?'], t:'¿Y si necesito más ayuda?'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'Atención al Estudiante', t:'Para problemas o dudas con la plataforma, y cualquier duda que no sea de pedagogía, está Atención al Estudiante.'},
+  {w:0, g:'Duda',     l:'Escuchar', em:[0,'?'], t:'¿Cómo los contacto?'},
+  {w:1, g:'Explicar', l:'Asentir',  card:'📞 911 33 28 28', t:'Por teléfono, al 911 33 28 28, de 9:00 a 14:00 y de 15:30 a 19:00.'},
+  {w:1, g:'Señalar',  l:'Asentir',  card:'✉ alumnos@ilernaonline.com', t:'O por correo, en alumnos arroba ilernaonline punto com.'},
+  {w:0, g:'Alegria',  l:'Aplaudir', em:[0,'!'], t:'¡Genial! Ahora sí estoy preparado para mi examen.'},
+  {w:1, g:'Saludo',   l:'Saludo',   t:'¡Mucha suerte, Pipo! Y mucha suerte a ti también.'},
+];
+{ let b = 0, n = '', sh = -1; SCRIPT.forEach(L => { if (L.blk) { b++; n = L.blk; sh = -1; } L.b = b; L.bn = n; if (L.sh === undefined) L.sh = sh; else sh = L.sh; }); }   // nº de bloque de cada línea
+
+// ---------- Paleta del diseño ----------
+const hex = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const COAL = hex('#34302e'), COAL2 = hex('#2a2624'), WHITE = hex('#ffffff'), SHADE = hex('#e9eef2'),
+      ORANGE = hex('#ff9a14'), ORANGE2 = hex('#f07f00'), FLOOR = hex('#fff6e6');
+const mix = (a,b,t) => a.map((x,i)=>x+(b[i]-x)*t);
+const du = (u,c) => { let d = u - c; d -= Math.round(d); return d; };
+
+// ---------- Perfil de bolo (v5) ----------
+const BODY = {c: 1.0, r: 1.0}, HEAD = {c: 2.35, r: 0.72}, TOP = HEAD.c + HEAD.r, PTS = 20, SEG = 22;
+const circ = (y, C) => Math.sqrt(Math.max(0, C.r * C.r - (y - C.c) ** 2));
+const smax = (a, b, k) => { const h = Math.min(1, Math.max(0, 0.5 + 0.5 * (a - b) / k)); return b + (a - b) * h + k * h * (1 - h); };
+const yOf = t => TOP * (1 - Math.cos(Math.PI * t)) / 2;
+const rOf = y => (y <= 0.001 || y >= TOP - 0.001) ? 0 : smax(circ(y, BODY), circ(y, HEAD), 0.3);
+
+// ---------- Texturas 64×64 pintadas por código ----------
+const fr = x => x - Math.floor(x);
+const ICE = hex('#e6f5fa'), ICE2 = hex('#cbe7f1'), ICE3 = hex('#9fd0e0'), ICED = hex('#4fa6c2'), ICEM = hex('#8fcde0'), SNOW = hex('#f7fcff'), SNOW2 = hex('#d9eaf3'),
+      SEA = hex('#2b7a96'), SEA2 = hex('#236a85'), SEA3 = hex('#5fb7cf'), ROCK = hex('#4f7191'), ROCK2 = hex('#6f93b0');
+const CY0 = hex('#49B9CE'), PU0 = hex('#8A7AAF'), NAVY = hex('#25305f'), TEAL = hex('#2f6f8f'), CUSH = hex('#3d4a55'), CUSH2 = hex('#2f3b46'),
+      LENS1 = hex('#bfeaf4'), DARK = hex('#0d1830'), WATCHBG = hex('#3a4a5a'), APPC = [hex('#49B9CE'), hex('#8A7AAF'), hex('#ff9a14'), hex('#ffffff'), hex('#7de8c0')];
+const segd = (px, py, bx, by) => { const k = Math.max(0, Math.min(1, (px * bx + py * by) / (bx * bx + by * by))); return Math.hypot(px - bx * k, py - by * k); };
+const painters = {
+  carcasa(u,v){ return mix(COAL, COAL2, v); },
+  cojin(u,v){ return mix(CUSH, CUSH2, v); },
+  pantalla(u,v){ const c = mix(NAVY, TEAL, v);
+    if (v > 0.94) return mix(c, COAL2, 0.6);
+    if (v > 0.78 && v < 0.9 && u > 0.1 && u < 0.9) return mix(c, WHITE, 0.82);
+    if (u > 0.1 && u < 0.9 && v > 0.1 && v < 0.7) { const gu = (u - 0.1) / 0.8 * 3, gv = (v - 0.1) / 0.6 * 4, lu = fr(gu), lv = fr(gv);
+      if (lu > 0.14 && lu < 0.86 && lv > 0.14 && lv < 0.86) return APPC[(Math.floor(gu) + Math.floor(gv) * 3) % 5]; }
+    return c; },
+  reloj(u,v){ const x = u - 0.5, y = v - 0.5, d = Math.hypot(x, y);
+    if (d > 0.5) return COAL2; if (d > 0.44) return CY0;
+    const h = Math.atan2(x, y) / (2 * Math.PI) * 12;
+    if (d > 0.34 && Math.abs(fr(h + 0.5) - 0.5) < 0.06) return WHITE;
+    const ah = 305 * Math.PI / 180, am = 60 * Math.PI / 180, as = 200 * Math.PI / 180;
+    if (d < 0.05) return ORANGE;
+    if (segd(x, y, Math.sin(am) * 0.33, Math.cos(am) * 0.33) < 0.028) return CY0;
+    if (segd(x, y, Math.sin(ah) * 0.2, Math.cos(ah) * 0.2) < 0.036) return WHITE;
+    if (segd(x, y, Math.sin(as) * 0.36, Math.cos(as) * 0.36) < 0.014) return ORANGE;
+    return mix(COAL2, WATCHBG, d * 1.6); },
+  cazoleta(u,v){ const d = Math.hypot(u - 0.5, v - 0.5) * 2;
+    if (d < 0.22) return CY0; if (d < 0.3) return COAL2; if (d > 0.78 && d < 0.86) return PU0; return mix(COAL, COAL2, d); },
+  lente(u,v){ if (Math.abs(u + v - 0.95) < 0.05) return WHITE; return mix(LENS1, CY0, v); },
+  lente2(u,v){ const d = Math.hypot(u - 0.5, v - 0.5) * 2; if (d < 0.4) return DARK; if (d < 0.62) return PU0; return COAL; },
+  hielo(u,v){ let c = mix(ICE, ICE2, 0.5 + 0.5 * Math.sin(u * 9 + Math.sin(v * 7) * 2));
+    if (Math.sin(u * 11) * Math.sin(v * 13) > 0.6) c = SNOW;
+    if (Math.abs(Math.sin(u * 23 + Math.sin(v * 9) * 3)) < 0.035 || Math.abs(Math.sin(v * 19 + Math.sin(u * 7) * 2.5)) < 0.03) c = ICE3;
+    return c; },
+  hieloLado(u,v){ const k = 0.7 + 0.3 * (0.5 + 0.5 * Math.sin(u * 60)); return mix(mix(ICED, ICEM, v), ICE, Math.max(0, v - 0.7) * 3 * k); },
+  mar(u,v){ if (Math.sin(v * 18 + Math.sin(u * 10) * 0.8) > 0.93) return SEA3; if (Math.sin(u * 7 + v * 5) > 0.8) return SEA2; return SEA; },
+  nieve(u,v){ return (Math.sin(u * 31) * Math.sin(v * 29) > 0.8) ? SNOW2 : SNOW; },
+  bloques(u,v){ const row = Math.floor(v * 7); return (fr(v * 7) < 0.1 || fr(u * 10 + (row % 2) * 0.5) < 0.08) ? ICE3 : SNOW; },
+  monte(u,v){ const line = 0.45 + Math.sin(u * 40) * 0.08 + Math.sin(u * 17) * 0.06; return v > line ? mix(SNOW2, SNOW, Math.min(1, (v - line) * 2)) : mix(ROCK, ROCK2, v / line); },
+  cuerpo4(u,v){ const d = (du(u,0.25)/0.22)**2 + ((v-0.37)/0.33)**2;
+    if (d < 1) return mix(WHITE, SHADE, Math.max(0, d - 0.6) * 2.5); if (d < 1.12) return COAL2; return COAL; },
+  cuerpo5(u,v){ const y = yOf(v), d = (du(u,0)/0.2)**2 + ((y-0.95)/0.78)**2;
+    if (d < 1) return mix(WHITE, SHADE, Math.max(0, d - 0.6) * 2.5); if (d < 1.12) return COAL2; return COAL; },
+  ojo(u,v){ return mix(SHADE, WHITE, Math.min(1, v * 1.6)); },
+  pico(u,v){ return v > 0.5 ? ORANGE : mix(ORANGE2, ORANGE, v * 2); },
+  aleta(u,v){ return mix(COAL2, COAL, v); },
+  pies(u,v){ return mix(ORANGE2, ORANGE, u); },
+  suelo(u,v){ const r = Math.hypot(u-0.5, v-0.5);
+    const dash = (Math.floor((Math.atan2(v-0.5,u-0.5) + Math.PI) * 6) % 2) && Math.abs(r - 0.42) < 0.02;
+    return dash ? ORANGE : mix(WHITE, FLOOR, Math.min(1, r * 2)); }
+};
+const canvases = {}, textures = {};
+for (const name of Object.keys(painters)) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; canvases[name] = cv;
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.encoding = THREE.sRGBEncoding;
+  textures[name] = t;
+}
+for (const [name, fn] of Object.entries(painters)) {
+  const ctx = canvases[name].getContext('2d'), img = ctx.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = (x + .5) / S, v = 1 - (y + .5) / S, c = fn(u, v), n = (rnd() - .5) * 12, i = (y * S + x) * 4;
+    img.data[i] = c[0] + n; img.data[i+1] = c[1] + n; img.data[i+2] = c[2] + n; img.data[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0); textures[name].needsUpdate = true;
+}
+
+textures.mar.wrapS = textures.mar.wrapT = THREE.RepeatWrapping; textures.mar.repeat.set(14, 14);
+
+// ---------- Cielo ártico: degradado + aurora en cian/violeta de iLERNA, pintado en 160×90 px ----------
+function skyTexture(){
+  const W = 160, H = 90, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
+  const stops = [[0, hex('#162a58')], [0.35, hex('#2d5d93')], [0.62, hex('#6fb7d6')], [0.8, hex('#bfe3ee')], [1, hex('#dff4fa')]];
+  const CY = hex('#49B9CE'), PU = hex('#8A7AAF'), MI = hex('#7de8c0'), LV = 14;
+  const sky = y => { for (let i = 1; i < stops.length; i++) if (y <= stops[i][0]) return mix(stops[i-1][1], stops[i][1], (y - stops[i-1][0]) / (stops[i][0] - stops[i-1][0])); return stops[4][1]; };
+  const b4 = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const x = px / W, y = py / H; let c = sky(y);
+    for (const [yc0, amp, w, str, ph] of [[0.2, 0.08, 0.09, 1.0, 1], [0.34, 0.06, 0.06, 0.6, 3]]) {
+      const yc = yc0 + amp * Math.sin(x * 5 + ph) + 0.04 * Math.sin(x * 13 + ph * 2);
+      const streak = 0.55 + 0.45 * Math.pow(Math.sin(x * 47 + Math.sin(x * 9) * 3), 2);
+      const I = Math.exp(-(((y - yc) / w) ** 2)) * streak * str * 0.85;
+      const col = mix(mix(PU, CY, 0.5 + 0.5 * Math.sin(x * 6 + ph)), MI, Math.max(0, Math.sin(x * 3 + ph)) * 0.45);
+      c = c.map((v, k) => v + col[k] * I);
+    }
+    if (y < 0.45 && rnd() < 0.004 * (1 - y / 0.45)) c = [255, 255, 255];
+    const th = (b4[(py % 4) * 4 + (px % 4)] / 16 - 0.5) * (255 / LV), i = (py * W + px) * 4;
+    for (let k = 0; k < 3; k++) img.data[i + k] = Math.max(0, Math.min(255, Math.round((c[k] + th) / (255 / LV)) * (255 / LV)));
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
+// ---------- Escena ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: false});
+renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = skyTexture();
+scene.fog = new THREE.Fog(0xcde9f2, 26, 80);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+scene.add(new THREE.HemisphereLight(0xdff2ff, 0x6aa0bd, 0.85));
+const sun = new THREE.DirectionalLight(0xfff3df, 0.8);
+sun.position.set(3, 7, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, {left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30});
+scene.add(sun);
+
+const mats = [];
+const mat = name => { const m = new THREE.MeshPhongMaterial({map: textures[name], flatShading: true, shininess: 40, specular: 0x3a3a3a}); mats.push(m); return m; };
+const mesh = (geo, name) => { const m = new THREE.Mesh(geo, mat(name)); m.castShadow = true; return m; };
+const pupilMat = new THREE.MeshPhongMaterial({color: 0x2a2624, flatShading: true, shininess: 60}); mats.push(pupilMat);
+const glintMat = new THREE.MeshBasicMaterial({color: 0xffffff}); mats.push(glintMat);
+
+const CFG = {
+  4: {tex: 'cuerpo4', eyeR: .33, eyeP: [.3, 2.25, .6], pupR: .085, pupP: [.22, 2.21, .79], glR: .024, glP: [.19, 2.245, .83],
+      beakP: [0, 1.92, .93], flP: [.95, 1.9], footZ: .5, tailZ: -.95, top: 2.7},
+  5: {tex: 'cuerpo5', eyeR: .3, eyeP: [.27, 2.47, .6], pupR: .08, pupP: [.2, 2.43, .77], glR: .022, glP: [.172, 2.462, .81],
+      beakP: [0, 2.1, .8], flP: [.86, 1.62], footZ: .62, tailZ: -.72, top: 3.07}
+};
+
+function makePenguin(kind){
+  const C = CFG[kind];
+  const g = new THREE.Group(), bob = new THREE.Group(); g.add(bob);
+  let body;
+  if (kind === 4) {
+    const bg = new THREE.SphereGeometry(1, 18, 14), p = bg.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = y > 0 ? 1 - 0.16 * y : 1 + 0.03 * y; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
+    body = mesh(bg, C.tex); body.scale.set(1.1, 1.35, 1.0); body.position.y = 1.35;
+  } else {
+    const profile = [];
+    for (let j = 0; j < PTS; j++) { const y = yOf(j / (PTS - 1)); profile.push(new THREE.Vector2(rOf(y), y)); }
+    body = mesh(new THREE.LatheGeometry(profile, SEG), C.tex); body.scale.set(1, 1, 0.92);
+  }
+  bob.add(body);
+  const eyes = [], pupils = [], glints = [];
+  for (const s of [-1, 1]) {
+    const eye = mesh(new THREE.IcosahedronGeometry(C.eyeR, 1), 'ojo');
+    eye.scale.set(1, 1, 0.6); eye.position.set(s * C.eyeP[0], C.eyeP[1], C.eyeP[2]); bob.add(eye); eyes.push(eye);
+    const pupil = new THREE.Mesh(new THREE.IcosahedronGeometry(C.pupR, 0), pupilMat);
+    pupil.scale.set(1, 1, 0.5); pupil.position.set(s * C.pupP[0], C.pupP[1], C.pupP[2]); bob.add(pupil); pupils.push(pupil);
+    const glint = new THREE.Mesh(new THREE.OctahedronGeometry(C.glR), glintMat);
+    glint.position.set(s * C.pupP[0] - 0.03, C.glP[1], C.glP[2]); bob.add(glint); glints.push(glint);
+  }
+  const beak = mesh(new THREE.ConeGeometry(0.17, 0.34, 8), 'pico');
+  beak.rotation.x = 1.93; beak.position.set(...C.beakP); bob.add(beak);
+  const flippers = [];
+  for (const s of [-1, 1]) {
+    const pivot = new THREE.Group(); pivot.position.set(s * C.flP[0], C.flP[1], 0);
+    const fg = new THREE.SphereGeometry(1, 8, 6), p = fg.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), k = y < 0 ? 0.45 + 0.55 * (1 + y) : 1;
+      p.setX(i, p.getX(i) * 0.13 + s * 0.04 * (1 - y * y)); p.setY(i, y * 0.6); p.setZ(i, p.getZ(i) * 0.28 * k);
+    }
+    const f = mesh(fg, 'aleta'); f.position.y = -0.5;
+    pivot.rotation.z = s * 0.35; pivot.add(f); bob.add(pivot); flippers.push(pivot);
+  }
+  const feet = [];
+  for (const s of [-1, 1]) {
+    const f = mesh(new THREE.SphereGeometry(1, 6, 4), 'pies');
+    f.scale.set(0.3, 0.09, 0.42); f.position.set(s * 0.4, 0.09, C.footZ); f.rotation.y = s * 0.3; bob.add(f); feet.push(f);
+  }
+  const tail = mesh(new THREE.ConeGeometry(0.22, 0.45, 4), 'aleta');
+  tail.rotation.x = -Math.PI / 2.4; tail.position.set(0, 0.3, C.tailZ); bob.add(tail);
+  scene.add(g);
+  return {g, bob, flippers, feet, eyes, pupils, glints, beak, C};
+}
+const P = [makePenguin(4), makePenguin(5)];   // 0 = Pipo (huevo v4) · 1 = Bolo (bolo v5)
+
+// ---------- Escenografía ártica ----------
+const rs = (() => { let q = 11; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();
+const put = (m, x, y, z, rec) => { m.position.set(x, y, z); m.receiveShadow = !!rec; scene.add(m); return m; };
+put(new THREE.Mesh(new THREE.CylinderGeometry(85, 85, 0.2, 24, 1), mat('mar')), 0, -0.6, 0);              // mar
+const floe = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.2, 1.0, 14, 1), [mat('hieloLado'), mat('hielo'), mat('hieloLado')]);
+put(floe, 0, -0.5, 0, true);                                                                              // témpano donde están los pingüinos
+for (const [x, z, k] of [[-2.9, -2.2, 1.0], [-2.0, -3.2, 0.8], [3.4, -0.6, 0.7], [-3.5, 0.4, 0.6]]) {       // montones de nieve
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 7, 5), mat('nieve')); m.scale.set(1.2 * k, 0.45 * k, k); m.castShadow = true; put(m, x, 0, z, true);
+}
+const igloo = new THREE.Group();                                                                          // iglú
+const dome = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat('bloques')); dome.castShadow = true; igloo.add(dome);
+const door = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), new THREE.MeshPhongMaterial({color: 0x2a2624, flatShading: true})); door.position.set(0, 0.25, 0.8); igloo.add(door);
+igloo.position.set(2.3, 0, -2.6); igloo.rotation.y = Math.atan2(-2.3, 2.6); scene.add(igloo);
+const crystalMat = new THREE.MeshPhongMaterial({color: 0x8fdcee, flatShading: true, transparent: true, opacity: 0.88, shininess: 90, specular: 0xffffff});
+for (let k = 0; k < 7; k++) {                                                                             // cristales de hielo en el borde
+  const a = Math.PI * (1.1 + 0.8 * k / 6); if (Math.abs(a - Math.PI * 1.73) < Math.PI * 0.12) continue;
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(1), crystalMat), h = 0.8 + rs() * 0.7;
+  m.scale.set(0.22, h, 0.22); m.rotation.z = (rs() - 0.5) * 0.4; m.castShadow = true;
+  put(m, Math.cos(a) * 4.2, h * 0.6, Math.sin(a) * 4.2, false);
+}
+for (let k = 0; k < 9; k++) {                                                                             // icebergs flotando
+  const a = Math.PI * (0.9 + rs() * 1.2), R = 9 + rs() * 16, s = 1.2 + rs() * 2.2;
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), mat('hielo'));
+  m.scale.set(s * (1 + rs()), s * (0.8 + rs() * 1.2), s * (1 + rs())); m.rotation.y = rs() * 6; m.castShadow = true;
+  put(m, Math.cos(a) * R, -0.5 + m.scale.y * 0.35, Math.sin(a) * R, true);
+}
+for (let k = 0; k < 16; k++) {                                                                            // montañas nevadas al fondo
+  const a = k / 16 * Math.PI * 2 + rs() * 0.2, R = 52 + rs() * 10, h = 5 + 8 * Math.max(0, -Math.sin(a)) * (0.5 + rs()) + 2 * rs();
+  put(new THREE.Mesh(new THREE.ConeGeometry(7 + rs() * 5, h, 5), mat('monte')), Math.cos(a) * R, h / 2 - 0.6, Math.sin(a) * R, false);
+}
+const SN = 220, snowV = new Float32Array(SN), spos = new Float32Array(SN * 3);                              // copos de nieve
+for (let k = 0; k < SN; k++) { spos[k*3] = (rs() - 0.5) * 26; spos[k*3+1] = rs() * 9; spos[k*3+2] = (rs() - 0.5) * 18; snowV[k] = rs() * 0.6; }
+const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(spos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({color: 0xffffff, size: 3, sizeAttenuation: false}));
+snow.frustumCulled = false; scene.add(snow);
+
+// ---------- Look PSX ----------
+const U = {uRes: {value: new THREE.Vector2(320, 240)}, uSnap: {value: 1}, uDither: {value: 1}, uLevels: {value: 32}};
+function psx(m){
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'uniform vec2 uRes;\nuniform float uSnap;\n' + sh.vertexShader.replace('#include <project_vertex>',
+      `#include <project_vertex>
+      if (uSnap > 0.5) {
+        vec4 p = gl_Position;
+        p.xyz /= p.w;
+        p.xy = (floor((p.xy * 0.5 + 0.5) * uRes) + 0.5) / uRes * 2.0 - 1.0;
+        p.xyz *= p.w;
+        gl_Position = p;
+      }`);
+    sh.fragmentShader = 'uniform float uDither;\nuniform float uLevels;\n' +
+      'float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75); }\n' +
+      'float bayer4(vec2 a){ return bayer2(0.5 * a) * 0.25 + bayer2(a); }\n' +
+      sh.fragmentShader.replace('#include <dithering_fragment>',
+      `#include <dithering_fragment>
+      if (uDither > 0.5) {
+        float L = uLevels - 1.0;
+        gl_FragColor.rgb = floor(clamp(gl_FragColor.rgb, 0.0, 1.0) * L + bayer4(gl_FragCoord.xy)) / L;
+      }`);
+  };
+  m.needsUpdate = true;
+}
+scene.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(psx); });
+
+// ---------- Modelos 3D de los dispositivos (se dibujan arriba, cada uno en su recuadro) ----------
+function rrect(w, h, r){
+  const sh = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r);
+  sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r);
+  sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y); return sh;
+}
+const plateGeo = (w, h, r, d) => { const g = new THREE.ExtrudeGeometry(rrect(w, h, r), {depth: d, bevelEnabled: false, curveSegments: 3}); g.translate(0, 0, -d / 2); return g; };
+const screenGeo = (w, h, r) => { const g = new THREE.ShapeGeometry(rrect(w, h, r), 3), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5); return g; };
+const part = (geo, name) => new THREE.Mesh(geo, mat(name));
+
+function buildPhone(){
+  const g = new THREE.Group();
+  g.add(part(plateGeo(1.0, 2.0, 0.2, 0.13), 'carcasa'));
+  const scr = part(screenGeo(0.88, 1.88, 0.14), 'pantalla'); scr.position.z = 0.067; g.add(scr);
+  for (const y of [0.74, 0.5]) { const l = part(new THREE.CylinderGeometry(0.1, 0.1, 0.05, 8), 'lente2'); l.rotation.x = Math.PI / 2; l.position.set(-0.24, y, -0.085); g.add(l); }
+  return g;
+}
+function buildWatch(){
+  const g = new THREE.Group();
+  g.add(part(plateGeo(1.05, 1.15, 0.3, 0.3), 'carcasa'));
+  const scr = part(screenGeo(0.86, 0.96, 0.22), 'reloj'); scr.position.z = 0.152; g.add(scr);
+  for (const s of [1, -1]) { const b = part(new THREE.BoxGeometry(0.64, 0.95, 0.12), 'carcasa'); b.position.set(0, s * 1.0, -0.06); b.rotation.x = -s * 0.25; g.add(b); }
+  const crown = part(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 6), 'carcasa'); crown.rotation.z = Math.PI / 2; crown.position.set(0.58, 0.25, 0); g.add(crown);
+  return g;
+}
+function buildHeadphones(){
+  const g = new THREE.Group();
+  const band = part(new THREE.TorusGeometry(1.0, 0.07, 5, 14, Math.PI), 'carcasa'); g.add(band);
+  for (const s of [1, -1]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.28, 10), [mat('carcasa'), mat('cazoleta'), mat('cazoleta')]);
+    cup.rotation.z = Math.PI / 2; cup.position.set(s * 1.06, 0, 0); g.add(cup);
+    const cush = part(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 10), 'cojin'); cush.rotation.z = Math.PI / 2; cush.position.set(s * 0.86, 0, 0); g.add(cush);
+    const sl = part(new THREE.BoxGeometry(0.1, 0.34, 0.14), 'carcasa'); sl.position.set(s * 1.0, 0.3, 0); g.add(sl);
+  }
+  g.position.y = -0.35; const w = new THREE.Group(); w.add(g); return w;
+}
+function buildGlasses(){
+  const g = new THREE.Group(), lm = mat('lente'); lm.transparent = true; lm.opacity = 0.6; lm.side = THREE.DoubleSide;
+  for (const s of [1, -1]) {
+    const rim = part(new THREE.TorusGeometry(0.44, 0.06, 5, 12), 'carcasa'); rim.scale.y = 0.82; rim.position.x = s * 0.52; g.add(rim);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.44, 12), lm); lens.scale.y = 0.82; lens.position.x = s * 0.52; g.add(lens);
+    const tp = part(new THREE.BoxGeometry(0.07, 0.07, 1.5), 'carcasa'); tp.position.set(s * 0.98, 0.14, -0.74); tp.rotation.y = s * 0.05; g.add(tp);
+  }
+  const bridge = part(new THREE.TorusGeometry(0.1, 0.04, 4, 6, Math.PI), 'carcasa'); bridge.position.y = 0.1; g.add(bridge);
+  const mod = part(new THREE.BoxGeometry(0.16, 0.14, 0.36), 'carcasa'); mod.position.set(0.98, 0.14, -0.12); g.add(mod);
+  const led = new THREE.Mesh(new THREE.OctahedronGeometry(0.045), new THREE.MeshBasicMaterial({color: 0x7de8c0})); led.position.set(0.98, 0.14, 0.09); g.add(led);
+  g.position.z = 0.75; const w = new THREE.Group(); w.add(g); return w;
+}
+const ITEMS = [];
+function addItem(build, scale){
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x9fc3d6, 0.95));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.8); dl.position.set(2, 3, 4); sc.add(dl);
+  const grp = new THREE.Group(), m = build(); m.scale.setScalar(scale); grp.add(m); sc.add(grp);
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 50); cam.position.set(0, 0.25, 6.4); cam.lookAt(0, 0, 0);
+  sc.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(psx); });
+  ITEMS.push({sc, cam, grp, ang: ITEMS.length * 1.3, sp: 0.8});
+}
+addItem(buildPhone, 0.95); addItem(buildWatch, 0.68); addItem(buildHeadphones, 0.82); addItem(buildGlasses, 0.9);
+renderer.setClearColor(0xd7eef6, 1);                       // fondo de los recuadros
+const tileEls = [...document.querySelectorAll('.mt')], vpEls = [...document.querySelectorAll('.mt .vp')];
+function updateTiles(){
+  const on = new Set(started ? (SCRIPT[line].it || []) : []), seen = new Set();
+  if (started) for (let k = 0; k <= line; k++) (SCRIPT[k].it || []).forEach(x => seen.add(x));
+  $('models').classList.toggle('hide', !(started && SCRIPT[line].bn === 'Dispositivos electrónicos'));
+  tileEls.forEach((el, i) => { el.classList.toggle('on', on.has(i)); el.classList.toggle('seen', seen.has(i)); });
+}
+
+// ---------- Poses y gestos ----------
+// <GEST>
+const BASE = i => { const d = i ? -1 : 1;
+  return {px: -1.9 * d, pz: 0, ry: 0.5 * d, by: 0, bz: 0, brx: 0, bry: 0, brz: 0, sxz: 1, sy: 1,
+    fL: 0.35, fR: 0.35, fLx: 0, fRx: 0, kL: 0, kR: 0, zL: 0, zR: 0}; };
+const waddle = (p, t, a = 1) => { const w = Math.sin(t * 3);
+  p.brz = w * 0.06 * a; p.by = Math.abs(w) * 0.05 * a; p.kL = Math.max(0, w) * 0.07 * a; p.kR = Math.max(0, -w) * 0.07 * a;
+  p.fL = 0.35 + Math.max(0, w) * 0.2 * a; p.fR = 0.35 + Math.max(0, -w) * 0.2 * a; return p; };
+const jump = (p, q) => {
+  if (q < 0.2) { const k = Math.sin(q / 0.2 * Math.PI); p.sy = 1 - 0.18 * k; p.sxz = 1 + 0.1 * k; p.fL = p.fR = 0.6; }
+  else if (q < 0.75) { const k = (q - 0.2) / 0.55; p.by = 4 * k * (1 - k) * 1.3; p.sy = 1.08; p.sxz = 0.95; p.fL = p.fR = 1.6 + Math.sin(k * 20) * 0.3; p.kL = p.kR = 0.05; }
+  else { const k = Math.sin((q - 0.75) / 0.25 * Math.PI); p.sy = 1 - 0.15 * k; p.sxz = 1 + 0.09 * k; p.fL = p.fR = 0.8 - 0.4 * (q - 0.75) * 4; }
+  return p; };
+
+// Cada gesto recibe: p (pose), t (s), i (0/1), d (+1 si el compañero está a la derecha), gt/gtx (aleta y tilt hacia el compañero), ga/gax (la otra)
+const GEST = {
+  // — para el que habla —
+  'Hablar':   (p, t, i, d) => { waddle(p, t, 0.4); p.fL = 0.5 + 0.35 * Math.max(0, Math.sin(t * 7)); p.fR = 0.5 + 0.35 * Math.max(0, Math.sin(t * 7 + 2)); return p; },
+  'Explicar': (p, t, i, d) => { waddle(p, t, 0.3); p.fL = 1.0 + 0.6 * Math.sin(t * 4); p.fR = 1.0 + 0.6 * Math.sin(t * 4 + 2.5);
+                p.brz = Math.sin(t * 2) * 0.05; p.bry = Math.sin(t * 1.6) * 0.25 * d; return p; },
+  'Señalar':  (p, t, i, d, gt, gtx, ga) => { waddle(p, t, 0.3); p[gt] = 1.45 + Math.sin(t * 6) * 0.1; p[gtx] = -1.0; p[ga] = 0.4; p.brx = 0.12; p.bry = 0.2 * d; return p; },
+  'Pensar':   (p, t, i, d, gt, gtx, ga) => { p[gt] = 2.7; p[gtx] = -1.15; p[ga] = 0.4; p.brz = 0.13 * d; p.bry = -0.35 * d + Math.sin(t * 1.4) * 0.08;
+                p.by = 0.02; p.sy = 1 + Math.sin(t * 1.8) * 0.015; return p; },
+  'Asombro':  (p, t, i, d) => { p.by = Math.abs(Math.sin(t * 3.5)) * 0.32; p.fL = p.fR = 2.4; p.sy = 1.05; p.sxz = 0.97; p.brx = -0.06; return p; },
+  'Grande':   (p, t, i, d) => { waddle(p, t, 0.2); p.fL = p.fR = 1.55 + Math.sin(t * 3) * 0.08; p.sy = 1.07; p.sxz = 1.07; p.by += 0.04; p.brx = -0.05; return p; },
+  'Contar':   (p, t, i, d, gt, gtx, ga) => { const k = Math.max(0, Math.sin(t * 8)); waddle(p, t, 0.2); p[gt] = 0.5 + k * 1.0; p[gtx] = -0.3 * k; p.by += k * 0.06; p.brx = 0.06; return p; },
+  'Alegria':  (p, t, i, d) => jump(p, (t * 1.3) % 1),
+  'Saludo':   (p, t, i, d, gt) => { waddle(p, t + i * 0.7, 0.6); p[gt] = 2.3 + Math.sin(t * 9 + i * 1.7) * 0.35; return p; },
+  'Nervios':  (p, t, i, d) => { p.fL = 0.9 + 0.25 * Math.sin(t * 22); p.fR = 0.9 + 0.25 * Math.sin(t * 22 + 1.7);
+                p.brz = Math.sin(t * 26) * 0.045; p.by = Math.abs(Math.sin(t * 13)) * 0.04; p.sy = 1 - 0.02 * Math.abs(Math.sin(t * 9)); p.brx = 0.05; return p; },
+  'Enfado':   (p, t, i, d) => { p.fL = p.fR = 0.55 + 0.14 * Math.abs(Math.sin(t * 9)); p.brx = 0.16; p.brz = Math.sin(t * 34) * 0.035; p.by = Math.abs(Math.sin(t * 7)) * 0.03; p.sy = 1.02; p.bry = Math.sin(t * 11) * 0.12 * d; return p; },
+  'Ánimo':    (p, t, i, d, gt) => { waddle(p, t, 0.3); p[gt] = 1.3 + Math.sin(t * 5) * 0.2; p.by += Math.abs(Math.sin(t * 4)) * 0.08; p.brz = -0.07 * d; return p; },
+  // — para el que escucha —
+  'Respirar': (p, t, i, d) => { const b = 0.5 + 0.5 * Math.sin(t * 1.3); p.fL = p.fR = 0.35 + 0.9 * b; p.sy = 1 + 0.045 * b; p.sxz = 1 + 0.02 * b; p.brz = -0.06 * d; return p; },
+  'Escuchar': (p, t, i, d) => { waddle(p, t + i, 0.25); p.brz = -0.08 * d + Math.sin(t * 1.1) * 0.02; p.sy = 1 + Math.sin(t * 1.6 + i) * 0.012; return p; },
+  'Asentir':  (p, t, i, d) => { waddle(p, t + i, 0.2); p.brx = 0.05 + 0.11 * Math.max(0, Math.sin(t * 4.5)); p.brz = -0.08 * d; return p; },
+  'Duda':     (p, t, i, d, gt, gtx, ga) => { p[gt] = 2.0; p[gtx] = -0.8; p[ga] = 0.4; p.brz = 0.15 * d; p.bry = Math.sin(t * 1.5) * 0.3; p.sy = 1 + Math.sin(t * 1.6) * 0.012; return p; },
+  'Aplaudir': (p, t, i, d) => { p.fL = p.fR = 0.8; p.fLx = p.fRx = -0.9 + 0.3 * Math.sin(t * 12); p.by = Math.abs(Math.sin(t * 6)) * 0.06; p.sy = 1.02; return p; },
+};
+// </GEST>
+function pose(i, name, t, speaker){
+  const d = i ? -1 : 1, p = BASE(i), gt = i ? 'fL' : 'fR', gtx = i ? 'fLx' : 'fRx', ga = i ? 'fR' : 'fL';
+  p.ry = (speaker ? 0.22 : 0.62) * d;            // el que habla mira al público; el que escucha, al compañero
+  return (GEST[name] || GEST.Escuchar)(p, t, i, d, gt, gtx, ga);
+}
+
+// ---------- Diálogo estilo videojuego ----------
+const $ = id => document.getElementById(id);
+const chap = $('chap'), dlg = $('dlg'), nm = $('nm'), tx = $('tx'), nx = $('nx'), ct = $('ct'), card = $('card'), em = $('em'), mk = $('mk'), startEl = $('start');
+const CPS = 36;                                   // letras por segundo
+let voiced = 0;
+// ---------- Voces tipo videojuego: un «blip» por letra, distinto para cada pingüino ----------
+let AC = null, master = null, muted = false;
+function audioInit(){
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination); }
+    if (AC.state !== 'running') AC.resume();
+    if (!audioInit.u) { audioInit.u = 1; const b = AC.createBuffer(1, 1, 22050), n = AC.createBufferSource(); n.buffer = b; n.connect(AC.destination); n.start(0); }   // desbloqueo en móviles
+  } catch (e) { AC = null; }
+}
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, audioInit, true));
+const VOICE = [
+  {base: 470, wave: 'square',   wave2: 'triangle', m2: 2,   dur: 0.055, lp: 3400, gain: 0.13, glide: 1.05},   // Pipo: agudo y saltarín
+  {base: 292, wave: 'sawtooth', wave2: 'square',   m2: 0.5, dur: 0.075, lp: 1100, gain: 0.17, glide: 1.03},   // Bolo: más grave y redondo
+];
+const VOWEL = {a: 0, e: 4, i: 9, o: 2, u: -3};
+function blip(i, ch, prog, mood){
+  if (AC && AC.state !== 'running') AC.resume();
+  if (!AC || muted || AC.state !== 'running') return;
+  const V = VOICE[i], now = AC.currentTime, c = ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let semis = c in VOWEL ? VOWEL[c] : (c.charCodeAt(0) % 5) * 2 - 4;       // cada letra tiene siempre su nota
+  let loud = 1;
+  if (mood === '?' && prog > 0.78) semis += (prog - 0.78) / 0.22 * 5;      // las preguntas suben al final
+  if (mood === '!' && prog > 0.8) { semis += 2; loud = 1.25; }
+  const f = V.base * Math.pow(2, semis / 12) * (1 + (Math.random() - 0.5) * 0.03);
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = V.lp;
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(V.gain * loud, now + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, now + V.dur);
+  lp.connect(g); g.connect(master);
+  [[V.wave, 1, 1], [V.wave2, V.m2, 0.5]].forEach(([type, mult, vol]) => {
+    const o = AC.createOscillator(); o.type = type;
+    o.frequency.setValueAtTime(f * mult * V.glide, now); o.frequency.exponentialRampToValueAtTime(f * mult, now + 0.02);
+    const og = AC.createGain(); og.gain.value = vol; o.connect(og); og.connect(lp);
+    o.start(now); o.stop(now + V.dur + 0.03);
+  });
+}
+$('snd').addEventListener('click', () => {
+  muted = !muted; $('snd').setAttribute('aria-pressed', !muted); $('snd').setAttribute('aria-label', muted ? 'Sonido desactivado' : 'Sonido activado');
+});
+
+let started = false, line = 0, shown = 0, typing = false, hold = 0, waitT = 0, lineT = 0, auto = true, done = false;
+function renderText(){
+  const full = SCRIPT[line].t, n = Math.floor(shown);
+  tx.textContent = ''; tx.append(full.slice(0, n)); const rest = document.createElement('i'); rest.textContent = full.slice(n); tx.append(rest);
+}
+function go(i){
+  line = Math.max(0, Math.min(SCRIPT.length - 1, i)); const L = SCRIPT[line];
+  endEl.classList.remove('on'); $('bk').disabled = line === 0; shown = 0; typing = true; hold = 0.25; waitT = 0; lineT = 0; done = false; voiced = 0;
+  nm.textContent = NAMES[L.w]; dlg.style.setProperty('--c', COLORS[L.w]);
+  ct.textContent = (line + 1) + '/' + SCRIPT.length; nx.classList.remove('on');
+  if (L.card) { card.textContent = L.card; card.classList.add('on'); } else card.classList.remove('on');
+  renderText(); updateTiles(); markBlock(); updateSheet();
+}
+const BLK = [];
+function goBlock(k){ audioInit(); started = true; startEl.classList.add('off'); $('bsel').classList.remove('open'); $('bselB').setAttribute('aria-expanded', 'false'); go(BLK[k].i); }
+function buildBlocks(){
+  BLK.length = 0; SCRIPT.forEach((L, i) => { if (SRC[i].b) BLK.push({ b: L.b, name: L.blk, i }); });
+  $('stCh').textContent = ''; $('bselL').textContent = '';
+  BLK.forEach((B, k) => {
+    const e = document.createElement('li'), b = document.createElement('button'); b.textContent = B.b + '. ' + B.name; b.addEventListener('click', ev => { ev.stopPropagation(); goBlock(k); }); e.append(b); e.dataset.b = B.b; $('bselL').append(e);
+    const c = document.createElement('button'); c.textContent = B.b + '. ' + B.name; c.addEventListener('click', ev => { ev.stopPropagation(); goBlock(k); }); $('stCh').append(c);
+  });
+  if (started) markBlock();
+}
+$('snd').addEventListener('click', e => e.stopPropagation());
+$('bk').addEventListener('click', e => { e.stopPropagation(); if (started && line > 0) go(line - 1); });
+$('bselB').addEventListener('click', () => { const o = $('bsel').classList.toggle('open'); $('bselB').setAttribute('aria-expanded', o); $('lsel').classList.remove('open'); });
+function markBlock(){ $('bselL').querySelectorAll('li').forEach(li => li.classList.toggle('cur', +li.dataset.b === SCRIPT[line].b)); }
+// ---------- Idiomas ----------
+const LANGS = [['es', 'Español'], ['ca', 'Català'], ['fr', 'Français'], ['en', 'English'], ['it', 'Italiano'], ['pt', 'Português'], ['ar', 'الدارجة (مغربية)'], ['ro', 'Română']];
+const FL = {
+  es: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+  ca: '<rect width="30" height="20" fill="#FCDD09"/>' + [1, 3, 5, 7].map(k => `<rect y="${k * 20 / 9}" width="30" height="${20 / 9}" fill="#DA121A"/>`).join(''),
+  fr: '<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/>',
+  en: '<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/>',
+  it: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+  ar: '<rect width="30" height="20" fill="#C1272D"/><path d="M15 4.6L18.9 16.2 9 9H21L11.1 16.2Z" fill="none" stroke="#006233" stroke-width="1.3" stroke-linejoin="miter"/>',
+  pt: '<rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#FF0000"/><circle cx="12" cy="10" r="3.6" fill="#FFE000" stroke="#fff" stroke-width="0.8"/>',
+  ro: '<rect width="10" height="20" fill="#002B7F"/><rect x="10" width="10" height="20" fill="#FCD116"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+};
+const flag = c => `<span class="flg"><svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${FL[c]}</svg></span>`;
+const SRC = SCRIPT.map(L => ({ t: L.t, c: L.card, b: L.blk }));
+const UI_ES = { kick: 'LECCIÓN iLERNA', title: 'Exámenes presenciales', start: '▶ TOCA PARA EMPEZAR', blocks: '☰ Bloques', blk: 'BLOQUE', lang: 'Idioma', d: ['Móvil', 'Smartwatch', 'Auriculares', 'Gafas inteligentes'], sheet: 'HOJA DE RESPUESTAS · PREGUNTA 1', e1: 'Tu centro de FP Oficial', e2: '¡Transforma tu futuro!', again: '↻ Toca para repetir' };
+const BLK_ES = SRC.filter(x => x.b).map(x => x.b);
+let LANG = 'es', UI = UI_ES;
+function setLang(code){
+  if (!TR[code] && code !== 'es') code = 'es';
+  LANG = code; const T = TR[code]; UI = code === 'es' ? UI_ES : T.ui;
+  let bi = 0;
+  SCRIPT.forEach((L, i) => {
+    if (code === 'es') { L.t = SRC[i].t; L.card = SRC[i].c; L.blk = SRC[i].b; }
+    else { L.t = T.t[i]; L.card = T.c[i] || undefined; if (SRC[i].b) L.blk = T.b[bi++]; }
+  });
+  document.documentElement.lang = code === 'ar' ? 'ar-MA' : code; document.body.classList.toggle('rtl', code === 'ar');
+  $('stK').textContent = UI.kick; $('stT').textContent = UI.title; $('stP').textContent = UI.start; $('bselB').textContent = UI.blocks;
+  ['d0', 'd1', 'd2', 'd3'].forEach((id, k) => $(id).textContent = UI.d[k]); $('sheetCap').textContent = UI.sheet; $('endA').textContent = UI.e1; $('endB').textContent = UI.e2; $('endC').textContent = UI.again;
+  $('lselB').innerHTML = flag(code); $('lselB').setAttribute('aria-label', UI.lang); $('stLang').setAttribute('aria-label', UI.lang);
+  document.title = UI.title + ' · Pipo y Bolo';
+  buildBlocks(); markLang();
+  if (started) go(line);
+  try { localStorage.setItem('ilerna-lang', code); } catch (e) {}
+}
+function markLang(){ document.querySelectorAll('#lselL li,#stLang button').forEach(e => e.classList.toggle('cur', e.dataset.l === LANG)); }
+function buildLang(){
+  LANGS.forEach(([c, n]) => {
+    const li = document.createElement('li'), b = document.createElement('button'); li.dataset.l = c; b.innerHTML = flag(c) + '<span>' + n + '</span>';
+    b.addEventListener('click', () => { $('lsel').classList.remove('open'); $('lselB').setAttribute('aria-expanded', 'false'); setLang(c); }); li.append(b); $('lselL').append(li);
+    const b2 = document.createElement('button'); b2.dataset.l = c; b2.title = n; b2.setAttribute('aria-label', n); b2.innerHTML = flag(c);
+    b2.addEventListener('click', ev => { ev.stopPropagation(); setLang(c); }); $('stLang').append(b2);
+  });
+  $('lselB').addEventListener('click', () => { const o = $('lsel').classList.toggle('open'); $('lselB').setAttribute('aria-expanded', o); $('bsel').classList.remove('open'); });
+}
+const sheetEl = $('sheet');
+function updateSheet(){ const st = started ? SCRIPT[line].sh : -1; if (st >= 0) { sheetEl.dataset.st = st; sheetEl.classList.add('on'); } else sheetEl.classList.remove('on'); }
+function begin(){ audioInit(); if (started) return; started = true; startEl.classList.add('off'); go(0); }
+const endEl = $('end');
+function showEnd(){ endEl.classList.add('on'); $('bsel').classList.remove('open'); }
+endEl.addEventListener('click', () => { endEl.classList.remove('on'); go(0); });
+function advance(){
+  if (!started) return begin();
+  if (typing) { shown = SCRIPT[line].t.length; typing = false; renderText(); nx.classList.add('on'); return; }
+  if (line < SCRIPT.length - 1) go(line + 1); else showEnd();
+}
+dlg.addEventListener('click', advance);
+startEl.addEventListener('click', begin);
+startEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') begin(); });
+addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); advance(); }
+  else if (e.key === 'ArrowRight') { if (started) go(line + 1); else begin(); }
+  else if (e.key === 'ArrowLeft') { if (started) go(line - 1); }
+  else if (e.key === 'h' || e.key === 'H') { ui.checked = !ui.checked; applyUI(); }
+  else if (e.key === 'm' || e.key === 'M') $('snd').click();
+  else if (e.key === 'v' || e.key === 'V') document.body.classList.toggle('video');   // modo vídeo: sin botones
+  else if (e.key === 'Escape') document.body.classList.remove('video');
+});
+$('bPrev').addEventListener('click', () => { if (!started) return begin(); go(line - 1); });
+$('bNext').addEventListener('click', () => { if (!started) return begin(); go(line + 1); });
+$('bRep').addEventListener('click', () => { started = true; startEl.classList.add('off'); go(0); });
+const toggle = (btn, fn) => btn.addEventListener('click', () => { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on); fn(on); });
+toggle($('bAuto'), on => auto = on);
+toggle($('bSnow'), on => snow.visible = on);
+toggle($('bSnap'), on => U.uSnap.value = on ? 1 : 0);
+toggle($('bDith'), on => U.uDither.value = on ? 1 : 0);
+const RES = [180, 240, 360, 480]; let ri = 3;   // 480 por defecto
+$('bRes').addEventListener('click', () => { ri = (ri + 1) % RES.length; resize(); $('bRes').textContent = 'Res ' + RES[ri]; });
+$('bRes').textContent = 'Res ' + RES[ri];
+const ui = $('ui');
+const applyUI = () => document.body.classList.toggle('noui', !ui.checked);
+ui.addEventListener('change', applyUI);
+const hashTok = () => location.hash.slice(1).split('&');
+const applyHash = () => { const k = hashTok(); document.body.classList.toggle('video', !k.includes('ui')); document.body.classList.toggle('rec', k.includes('video')); const l = k.find(x => x.startsWith('lang=')); if (l && l.slice(5) !== LANG) setLang(l.slice(5)); };   // por defecto interfaz oculta; #ui la muestra   // abrir la URL con #video = modo vídeo
+buildLang(); buildBlocks();
+{ let l = 'es'; try { l = localStorage.getItem('ilerna-lang') || 'es'; } catch (e) {} setLang(l); }
+applyHash(); addEventListener('hashchange', applyHash);
+if (matchMedia('(max-width:700px)').matches) { ui.checked = false; applyUI(); }   // en móvil arranca limpio
+
+// ---------- Cámara: arrastrar para orbitar, toque para avanzar ----------
+let yaw = 0, pitch = 0.16, dist = 12, drag = null, moved = 0, camX = 0, camF = 1, fit = 1;
+canvas.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY}; moved = 0; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy);
+  yaw -= dx * 0.01; pitch = Math.max(-0.1, Math.min(1.1, pitch + dy * 0.006)); drag = {x: e.clientX, y: e.clientY};
+});
+canvas.addEventListener('pointerup', () => { if (drag && moved < 8) advance(); drag = null; });
+canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(6, Math.min(20, dist * (1 + e.deltaY * 0.001))); }, {passive: false});
+let pinch = 0;
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length !== 2) return;
+  const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  if (pinch) dist = Math.max(6, Math.min(20, dist * pinch / d)); pinch = d;
+}, {passive: true});
+canvas.addEventListener('touchend', () => pinch = 0);
+
+function resize(){
+  const w = innerWidth, h = innerHeight, rh = RES[ri], rw = Math.max(1, Math.round(w * rh / h));
+  renderer.setSize(rw, rh, false); U.uRes.value.set(rw, rh);
+  camera.aspect = w / h; camera.updateProjectionMatrix(); fit = Math.max(1, 1.2 / camera.aspect);
+}
+addEventListener('resize', resize); resize();
+
+// ---------- Bucle ----------
+const cur = [BASE(0), BASE(1)], talkS = [0, 0], tmp = new THREE.Vector3();
+const lerpAng = (a, b, k) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+function toScreen(i, yOff){
+  const pg = P[i];
+  pg.bob.updateWorldMatrix(true, false); tmp.set(0, pg.C.top, 0); pg.bob.localToWorld(tmp); tmp.y += yOff; tmp.project(camera);
+  return [(tmp.x * 0.5 + 0.5) * innerWidth, (-tmp.y * 0.5 + 0.5) * innerHeight];
+}
+// Zonas ocupadas por tarjetas, hoja, modelos, rótulos, logo y cuadro de diálogo: triángulo y emotes las esquivan
+function overlayRects(){
+  const top = [], R = e => e.getBoundingClientRect();
+  [[card, 'on'], [$('sheet'), 'on'], [chap, 'on'], [$('models'), '!hide']].forEach(([e, c]) => { const on = c[0] === '!' ? !e.classList.contains(c.slice(1)) : e.classList.contains(c); if (on) { const r = R(e); if (r.width) top.push(r); } });
+  const lg = R($('logo')); if (lg.width) top.push(lg);
+  const d = R(dlg), sb = R($('snd')), bot = { l: 0, r: innerWidth, t: d.top - 24, b: innerHeight, sl: sb.left - 20, sr: sb.right + 20, st: sb.top - 6 };
+  return { top, bot };
+}
+function avoid(x, yb, w, h, obs, extra){
+  const box = () => ({ l: x - w / 2, r: x + w / 2, t: yb - h, b: yb });
+  const ov = (a, r) => a.l < r.right && a.r > r.left && a.t < r.bottom && a.b > r.top;
+  for (let k = 0; k < 3; k++) {
+    obs.top.forEach(r => { if (ov(box(), r)) yb = r.bottom + 6 + h; });                        // por debajo de tarjetas y hoja
+    (extra || []).forEach(r => { if (box().l < r.r && box().r > r.l && box().t < r.b && box().b > r.t) yb = r.t - 4; });
+  }
+  if (x + w / 2 > obs.bot.sl && x - w / 2 < obs.bot.sr && yb > obs.bot.st) yb = obs.bot.st;
+  if (yb > obs.bot.t - 4) yb = obs.bot.t - 4;                                                   // nunca sobre el cuadro de texto
+  return yb;
+}
+const clock = new THREE.Clock();
+let t = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, clock.getDelta()); t += dt;
+  const L = started ? SCRIPT[line] : null, spk = L ? L.w : -1;
+
+  // Máquina de escribir
+  if (started && typing) {
+    if (hold > 0) hold -= dt;
+    else {
+      const full = L.t, before = Math.floor(shown);
+      shown = Math.min(full.length, shown + dt * CPS);
+      const after = Math.floor(shown);
+      const mood = full.replace(/[^?؟!.]/g, '').slice(-1).replace('؟', '?');
+      for (let k = before; k < after; k++) {
+        const c = full[k];
+        if ('.?؟!…:'.includes(c)) hold = Math.max(hold, 0.22); else if (',;،'.includes(c)) hold = Math.max(hold, 0.1);
+        else if (/[\p{L}\p{N}]/u.test(c) && (++voiced % 2 === 0)) blip(L.w, c, k / full.length, mood);   // un blip cada dos letras
+      }
+      if (after !== before) renderText();
+      if (shown >= full.length) { typing = false; nx.classList.add('on'); }
+    }
+  }
+  if (started && !typing) {
+    waitT += dt;
+    if (auto && line < SCRIPT.length - 1 && waitT > 1.0 + L.t.length * 0.02) go(line + 1);
+    else if (auto && line === SCRIPT.length - 1 && waitT > 2.4 + L.t.length * 0.02 && !endEl.classList.contains('on')) showEnd();
+  }
+  if (started) lineT += dt;
+  if (started && L.blk && lineT < 2.8) { if (!chap.classList.contains('on')) { $('chapB').textContent = UI.blk + ' ' + L.b; $('chapT').textContent = L.blk; chap.classList.add('on'); } }
+  else chap.classList.remove('on');
+
+  // Poses
+  for (let i = 0; i < 2; i++) {
+    const name = L ? (i === spk ? L.g : L.l) : 'Escuchar';
+    const tgt = pose(i, name, t, L ? i === spk : false), c = cur[i], k = 1 - Math.exp(-dt * 9), pg = P[i];
+    for (const key in c) c[key] = (key === 'ry' || key === 'bry') ? lerpAng(c[key], tgt[key], k) : c[key] + (tgt[key] - c[key]) * k;
+    const talking = i === spk && typing && hold <= 0;
+    talkS[i] += ((talking ? 0.5 + 0.5 * Math.sin(t * 26) : 0) - talkS[i]) * (1 - Math.exp(-dt * 30));
+    pg.g.position.set(c.px, 0, c.pz); pg.g.rotation.y = c.ry;
+    pg.bob.position.set(0, c.by + 0.035 * talkS[i], c.bz); pg.bob.rotation.set(c.brx, c.bry, c.brz, 'YXZ');
+    pg.bob.scale.set(c.sxz, c.sy, c.sxz);
+    pg.flippers[0].rotation.set(c.fLx, 0, -c.fL); pg.flippers[1].rotation.set(c.fRx, 0, c.fR);
+    pg.feet[0].position.y = 0.09 + c.kL; pg.feet[1].position.y = 0.09 + c.kR;
+    pg.feet[0].position.z = pg.C.footZ + c.zL; pg.feet[1].position.z = pg.C.footZ + c.zR;
+    pg.beak.rotation.x = 1.93 + 0.36 * talkS[i];                 // el pico se abre al hablar
+    const blink = ((t + i * 1.3) % 3.4) < 0.12;                  // parpadeo
+    for (let e = 0; e < 2; e++) { pg.eyes[e].scale.y = blink ? 0.14 : 1; pg.pupils[e].visible = pg.glints[e].visible = !blink; }
+  }
+
+  // Marcador del que habla y emote
+  if (started) {
+    const obs = overlayRects();
+    let [mx, my] = toScreen(spk, 0.45); my = avoid(mx, my, 30, 36, obs);
+    mk.style.transform = `translate(${mx}px,${my}px)`; mk.style.setProperty('--mkc', COLORS[spk]); mk.classList.add('on');
+    if (L.em && lineT > 0.3 && lineT < 2.2) {
+      if (em.textContent !== L.em[1]) em.textContent = L.em[1];
+      let [ex, ey] = toScreen(L.em[0], 1.25); const ew = em.offsetWidth || 60, eh = em.offsetHeight || 50;
+      if (L.em[0] === spk && Math.abs(ex - mx) < (ew + 30) / 2 && ey > my - 36 - 6) ey = my - 36 - 6;   // nunca sobre el triángulo
+      ey = avoid(ex, ey, ew, eh, obs, [{ l: mx - 15, r: mx + 15, t: my - 36, b: my }]);
+      em.style.left = ex + 'px'; em.style.top = ey + 'px'; em.classList.add('on');
+    } else em.classList.remove('on');
+  } else { mk.classList.remove('on'); em.classList.remove('on'); }
+
+  // Nieve
+  for (let k = 0; k < SN; k++) {
+    spos[k*3+1] -= dt * (0.7 + snowV[k]); spos[k*3] += Math.sin(t * 0.8 + k) * dt * 0.25;
+    if (spos[k*3+1] < 0) spos[k*3+1] = 9;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+
+  // Cámara: se acerca un poco al que habla
+  const k2 = 1 - Math.exp(-dt * 3);
+  const portrait = camera.aspect < 1;   // en vertical no se acerca ni se desplaza tanto, para que se vean los dos
+  camX += ((started ? (spk ? 1 : -1) * (portrait ? 0.3 : 0.7) : 0) - camX) * k2; camF += ((started && !portrait ? 0.92 : 1) - camF) * k2;
+  const D = dist * fit * camF;
+  scene.fog.near = D + 14; scene.fog.far = D + 70;
+  camera.position.set(camX + Math.sin(yaw) * Math.cos(pitch) * D, 2.2 + Math.sin(pitch) * D, Math.cos(yaw) * Math.cos(pitch) * D);
+  camera.lookAt(camX, 2.1, 0);
+  // Modelos giratorios: el que se está explicando gira más rápido
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i], on = tileEls[i].classList.contains('on');
+    it.sp += ((on ? 2.4 : 0.8) - it.sp) * (1 - Math.exp(-dt * 4)); it.ang += dt * it.sp;
+    it.grp.rotation.y = it.ang; it.grp.rotation.x = 0.16 + Math.sin(t * 0.9 + i) * 0.06; it.grp.position.y = Math.sin(t * 1.4 + i) * 0.07;
+  }
+  const bw = canvas.width, bh = canvas.height, sx = bw / innerWidth, sy = bh / innerHeight;
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, bw, bh); U.uRes.value.set(bw, bh);
+  renderer.render(scene, camera);
+  renderer.setScissorTest(true);
+  for (let i = 0; i < ITEMS.length; i++) {
+    const r = vpEls[i].getBoundingClientRect(), x = Math.round((r.left + 3) * sx), w = Math.round((r.width - 6) * sx), h = Math.round((r.height - 6) * sy), y = Math.round(bh - (r.bottom - 3) * sy);
+    if (w < 2 || h < 2) continue;
+    renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); U.uRes.value.set(w, h);
+    ITEMS[i].cam.aspect = w / h; ITEMS[i].cam.updateProjectionMatrix(); renderer.render(ITEMS[i].sc, ITEMS[i].cam);
+  }
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, bw, bh); U.uRes.value.set(bw, bh);
+});
+}
+</script>
+</body>
+</html>
